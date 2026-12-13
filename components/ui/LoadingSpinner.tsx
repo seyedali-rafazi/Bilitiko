@@ -1,5 +1,3 @@
-import BrandMark from '@/components/shared/BrandMark';
-
 interface LoadingSpinnerProps {
   message?: string;
   fullScreen?: boolean;
@@ -8,25 +6,22 @@ interface LoadingSpinnerProps {
 
 const sizeMap = {
   sm: {
-    stage: 'w-[72px] h-[72px]',
-    mark: 28,
+    logo: 'h-16',
     text: 'text-sm',
     gap: 'gap-3',
-    bar: 'w-28',
+    bar: 'w-32',
   },
   md: {
-    stage: 'w-[104px] h-[104px]',
-    mark: 40,
+    logo: 'h-24 sm:h-28',
     text: 'text-base',
     gap: 'gap-4',
-    bar: 'w-36',
+    bar: 'w-44',
   },
   lg: {
-    stage: 'w-[128px] h-[128px]',
-    mark: 52,
+    logo: 'h-28 sm:h-32',
     text: 'text-lg',
     gap: 'gap-5',
-    bar: 'w-44',
+    bar: 'w-52',
   },
 };
 
@@ -39,31 +34,17 @@ export default function LoadingSpinner({
 
   const content = (
     <div className={`flex flex-col items-center ${s.gap}`} role="status" aria-live="polite">
-      <div className={`loader-stage relative ${s.stage}`}>
-        <div className="loader-glow absolute inset-0" />
-
-        <svg className="loader-ring-svg absolute inset-0" viewBox="0 0 100 100" aria-hidden>
-          <circle className="loader-ring-track" cx="50" cy="50" r="44" />
-          <circle className="loader-ring-progress" cx="50" cy="50" r="44" />
-          <circle className="loader-ring-dash" cx="50" cy="50" r="36" />
-        </svg>
-
-        <div className="loader-orbit absolute inset-0">
-          <div className="loader-orbit-plane">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
-              <path
-                fill="currentColor"
-                d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"
-              />
-            </svg>
-          </div>
-        </div>
-
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="loader-core shadow-lg shadow-primary-blue/20 rounded-[14px] overflow-hidden">
-            <BrandMark size={s.mark} />
-          </div>
-        </div>
+      <div className="relative flex items-center justify-center px-4 py-2">
+        <div
+          className="absolute inset-0 rounded-full bg-primary-blue/10 blur-2xl animate-pulse"
+          aria-hidden
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/bilitiko-logo.jpg"
+          alt="بیلیتیکو"
+          className={`relative z-10 ${s.logo} w-auto object-contain mix-blend-multiply animate-pulse`}
+        />
       </div>
 
       <div className="text-center">
@@ -77,7 +58,7 @@ export default function LoadingSpinner({
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 z-[200] flex items-center justify-center bg-white/92 backdrop-blur-sm">
+      <div className="fixed inset-0 z-[200] flex items-center justify-center bg-white/95 backdrop-blur-sm">
         {content}
       </div>
     );

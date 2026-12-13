@@ -1,11 +1,20 @@
 import Accordion from '@/components/ui/Accordion';
 import { FAQS } from '@/lib/constants';
+import type { FAQ } from '@/lib/types';
 
-export default function FAQSection() {
+interface FAQSectionProps {
+  items?: FAQ[];
+  title?: string;
+}
+
+export default function FAQSection({
+  items = FAQS,
+  title = 'سوالات متداول',
+}: FAQSectionProps) {
   return (
-    <div className="container mx-auto px-4 mb-12 max-w-[1224px]">
-      <h2 className="text-xl font-bold text-neutral-gray8 mb-6">سوالات متداول</h2>
-      <Accordion items={FAQS} />
-    </div>
+    <section className="container mx-auto px-4 mb-12 max-w-[1224px]">
+      <h2 className="text-xl font-bold text-neutral-gray8 mb-6">{title}</h2>
+      <Accordion items={items} />
+    </section>
   );
 }

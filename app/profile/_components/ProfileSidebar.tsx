@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FaEnvelope, FaPhone, FaShieldAlt, FaSignOutAlt, FaSuitcase, FaTicketAlt } from 'react-icons/fa';
+import { MailIcon, PhoneIcon, ShieldIcon, SignOutIcon, SuitcaseIcon, TicketIcon } from '@/components/icons/BilitikoIcons';
 import { Card, CardContent } from '@/components/ui/shadcn/card';
 import { Button } from '@/components/ui/shadcn/button';
 import { Separator } from '@/components/ui/shadcn/separator';
@@ -59,26 +59,26 @@ export default function ProfileSidebar({
           <Separator className="my-5" />
 
           <nav className="space-y-1 text-right">
-            <SidebarLink href="/profile" icon={<FaEnvelope />} label="اطلاعات کاربری" active={activeTab === 'account'} />
+            <SidebarLink href="/profile" icon={<MailIcon />} label="اطلاعات کاربری" active={activeTab === 'account'} />
             <SidebarLink
               href="/profile?tab=tickets"
-              icon={<FaTicketAlt />}
+              icon={<TicketIcon />}
               label={`بلیط‌ها (${ticketCount.toLocaleString('fa-IR')})`}
               active={activeTab === 'tickets'}
             />
-            <SidebarLink href="/profile?tab=trips" icon={<FaSuitcase />} label="سفرهای من" active={activeTab === 'trips'} />
-            <SidebarLink href="/insurance" icon={<FaShieldAlt />} label="خرید بیمه" />
+            <SidebarLink href="/profile?tab=trips" icon={<SuitcaseIcon />} label="سفرهای من" active={activeTab === 'trips'} />
+            <SidebarLink href="/insurance" icon={<ShieldIcon />} label="خرید بیمه" />
           </nav>
 
           <Separator className="my-5" />
 
           <div className="space-y-2 text-sm text-muted-foreground text-right">
             <div className="flex items-center gap-2">
-              <FaEnvelope className="text-primary shrink-0" />
+              <MailIcon className="text-primary shrink-0" />
               <span className="truncate">{user.email}</span>
             </div>
             <div className="flex items-center gap-2">
-              <FaPhone className="text-primary shrink-0" />
+              <PhoneIcon className="text-primary shrink-0" />
               <span>{user.phone}</span>
             </div>
           </div>
@@ -88,7 +88,7 @@ export default function ProfileSidebar({
             className="w-full mt-5 text-status-error border-status-error/30 hover:bg-status-errorBg"
             onClick={onLogout}
           >
-            <FaSignOutAlt />
+            <SignOutIcon />
             خروج از حساب
           </Button>
         </CardContent>

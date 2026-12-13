@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FaTimes, FaPhone, FaSignOutAlt } from 'react-icons/fa';
+import { CloseIcon, PhoneIcon, SignOutIcon } from '@/components/icons/BilitikoIcons';
 import Logo from '@/components/shared/Logo';
 import { MOBILE_MENU_LOGGED_OUT, MOBILE_MENU_LOGGED_IN } from '@/lib/mobile-nav';
 import { cn } from '@/lib/utils';
@@ -66,7 +66,7 @@ export default function MobileMenu({ open, onClose, isLoggedIn = false }: Mobile
       >
         <div className="flex items-center justify-between p-4 border-b border-neutral-gray2 shrink-0">
           <button onClick={onClose} aria-label="بستن">
-            <FaTimes className="text-neutral-gray7 text-xl" />
+            <CloseIcon className="text-neutral-gray7 w-5 h-5" />
           </button>
           <Logo size="sm" />
         </div>
@@ -96,7 +96,7 @@ export default function MobileMenu({ open, onClose, isLoggedIn = false }: Mobile
               onClick={onClose}
               className="flex items-center gap-2 text-status-error px-4 py-3"
             >
-              <FaSignOutAlt />
+              <SignOutIcon className="w-4 h-4" />
               <span>خروج از حساب</span>
             </Link>
           </div>
@@ -104,7 +104,7 @@ export default function MobileMenu({ open, onClose, isLoggedIn = false }: Mobile
 
         <div className="p-4 border-t border-neutral-gray2 bg-white shrink-0">
           <a href="tel:0214045" className="flex items-center gap-2 text-primary-blue">
-            <FaPhone />
+            <PhoneIcon className="w-4 h-4" />
             <span className="text-sm font-semibold">پشتیبانی 021-4045</span>
           </a>
         </div>

@@ -1,17 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { FaFilter, FaSort, FaCalendarAlt } from 'react-icons/fa';
+import { FilterIcon, SortIcon, CalendarIcon } from '@/components/icons/BilitikoIcons';
 import BottomSheet from '@/components/mobile/BottomSheet';
 import TransportFiltersContent, { type TransportFiltersContentProps } from '@/components/transport/TransportFiltersContent';
 import { Button } from '@/components/ui/shadcn/button';
-import { buildDatePriceStrip, formatDateLabel, formatPriceShort } from '@/lib/transport-utils';
+import { formatDateLabel, formatPriceShort, type DatePriceItem } from '@/lib/transport-utils';
 import { cn } from '@/lib/utils';
 
 interface TransportToolbarProps extends TransportFiltersContentProps {
   sort: string;
   onSortChange: (sort: string) => void;
-  basePrice: number;
+  dateStrip: DatePriceItem[];
   onDateSelect: (date: string) => void;
 }
 
@@ -24,15 +24,13 @@ const sortOptions = [
 export default function TransportToolbar({
   sort,
   onSortChange,
-  basePrice,
+  dateStrip,
   onDateSelect,
   ...filterProps
 }: TransportToolbarProps) {
   const [sortOpen, setSortOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
-
-  const dateStrip = buildDatePriceStrip(filterProps.departureDate, basePrice);
 
   return (
     <>
@@ -41,21 +39,21 @@ export default function TransportToolbar({
           onClick={() => setSortOpen(true)}
           className="shrink-0 flex items-center gap-2 px-3 py-2 bg-white border border-neutral-gray3 rounded-lg text-sm"
         >
-          <FaSort className="text-primary-blue" />
+          <SortIcon className="text-primary-blue w-4 h-4" />
           <span>مرتب‌سازی</span>
         </button>
         <button
           onClick={() => setFilterOpen(true)}
           className="shrink-0 flex items-center gap-2 px-3 py-2 bg-white border border-neutral-gray3 rounded-lg text-sm"
         >
-          <FaFilter className="text-primary-blue" />
+          <FilterIcon className="text-primary-blue w-4 h-4" />
           <span>فیلتر</span>
         </button>
         <button
           onClick={() => setCalendarOpen(true)}
           className="shrink-0 flex items-center gap-2 px-3 py-2 bg-white border border-neutral-gray3 rounded-lg text-sm"
         >
-          <FaCalendarAlt className="text-primary-blue" />
+          <CalendarIcon className="text-primary-blue w-4 h-4" />
           <span>تقویم قیمت</span>
         </button>
       </div>
@@ -89,8 +87,9 @@ export default function TransportToolbar({
 
       <BottomSheet open={calendarOpen} onClose={() => setCalendarOpen(false)} title="قیمت بر اساس تاریخ">
         <div className="grid grid-cols-3 gap-2">
-          {dateStrip.map(({ date, price, isCenter }) => {
+          {dateStrip.map(({ date, price, isLoading, isCenter }) => {
             const { day, month, weekday } = formatDateLabel(date);
+            const hasPrice = price !== null && price > 0;
             return (
               <button
                 key={date}
@@ -113,9 +112,27 @@ export default function TransportToolbar({
                 <span className={cn('text-[10px]', isCenter ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
                   {month}
                 </span>
-                <span className={cn('text-xs font-bold mt-1', !isCenter && 'text-primary')}>
-                  {formatPriceShort(price)}
-                </span>
+                {isLoading ? (
+                  <span
+                    className={cn(
+                      'inline-block h-3.5 w-10 rounded animate-pulse mt-1.5',
+                      isCenter ? 'bg-primary-foreground/30' : 'bg-muted-foreground/20'
+                    )}
+                  />
+                ) : hasPrice ? (
+                  <span className={cn('text-xs font-bold mt-1', !isCenter && 'text-primary')}>
+                    {formatPriceShort(price)}
+                  </span>
+                ) : (
+                  <span
+                    className={cn(
+                      'text-[11px] font-medium mt-1',
+                      isCenter ? 'text-primary-foreground/75' : 'text-muted-foreground/70'
+                    )}
+                  >
+                    ناموجود
+                  </span>
+                )}
               </button>
             );
           })}

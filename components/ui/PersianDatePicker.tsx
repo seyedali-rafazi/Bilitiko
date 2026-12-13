@@ -9,7 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { format as formatJalali, parse as parseJalali } from "date-fns-jalali";
-import { FaCalendarAlt, FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons/BilitikoIcons";
 import { cn, toPersianNum, getTehranNow } from "@/lib/utils";
 
 const DROPDOWN_WIDTH = 320;
@@ -330,7 +330,7 @@ export default function PersianDatePicker({
         )}
       >
         <span>{displayValue || placeholder}</span>
-        <FaCalendarAlt className="text-neutral-gray5" />
+        <CalendarIcon className="text-neutral-gray5" />
       </button>
 
       {isOpen &&
@@ -350,7 +350,7 @@ export default function PersianDatePicker({
                     onClick={() => changeMonth(1)}
                     className="p-2 hover:bg-neutral-gray1 rounded-lg transition-colors"
                   >
-                    <FaChevronLeft className="text-neutral-gray6" />
+                    <ChevronLeftIcon className="text-neutral-gray6" />
                   </button>
 
                   <button
@@ -366,7 +366,7 @@ export default function PersianDatePicker({
                     onClick={() => changeMonth(-1)}
                     className="p-2 hover:bg-neutral-gray1 rounded-lg transition-colors"
                   >
-                    <FaChevronRight className="text-neutral-gray6" />
+                    <ChevronRightIcon className="text-neutral-gray6" />
                   </button>
                 </div>
 

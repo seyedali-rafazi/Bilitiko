@@ -190,6 +190,9 @@ export interface ApiFlight {
   stops?: number;
   flight_class: string;
   features?: string[];
+  provider_name?: string;
+  provider_slug?: "alibaba" | "mrbilit" | "jabama";
+  booking_url?: string;
 }
 
 export interface ApiPopularFlight {
@@ -218,22 +221,41 @@ export interface ApiCity {
 }
 
 export const flightsApi = {
-  /** GET /api/v1/flights/search?origin=THR&destination=MHD&departure_date=...&flight_class=economy&limit=20 */
-  search: (params: {
-    origin: string;
-    destination: string;
-    departure_date: string;
-    flight_class?: string;
-    limit?: number;
-  }) => {
+  /** GET /api/crawl/flights — live crawl from Alibaba.ir & MrBilit.com */
+  search: async (
+    params: {
+      origin: string;
+      destination: string;
+      departure_date: string;
+      flight_class?: string;
+      passengers?: number;
+      limit?: number;
+    },
+    signal?: AbortSignal,
+  ): Promise<ApiFlight[]> => {
     const qs = new URLSearchParams({
       origin: params.origin,
       destination: params.destination,
       departure_date: params.departure_date,
       flight_class: params.flight_class ?? "economy",
-      limit: String(params.limit ?? 20),
+      passengers: String(params.passengers ?? 1),
+      limit: String(params.limit ?? 50),
     });
-    return request<ApiFlight[]>(`/api/v1/flights/search?${qs}`);
+    const res = await fetch(`/api/crawl/flights?${qs}`, {
+      cache: "no-store",
+      signal,
+    });
+    if (!res.ok) {
+      let errMsg = `خطا در دریافت پروازها (${res.status})`;
+      try {
+        const err = await res.json();
+        errMsg = err.detail ?? errMsg;
+      } catch {
+        // ignore
+      }
+      throw new Error(errMsg);
+    }
+    return (await res.json()) as ApiFlight[];
   },
 
   /** GET /api/v1/flights/popular/routes */
@@ -270,6 +292,9 @@ export interface ApiTransportTrip {
   price: number | string;
   available_seats: number;
   features?: string[];
+  provider_name?: string;
+  provider_slug?: "alibaba" | "mrbilit" | "jabama";
+  booking_url?: string;
 }
 
 export interface ApiTransportCity {
@@ -277,22 +302,41 @@ export interface ApiTransportCity {
 }
 
 export const transportApi = {
-  /** GET /api/v1/transport/search?transport_type=bus&origin=تهران&destination=مشهد&departure_date=...&limit=20 */
-  search: (params: {
-    transport_type: "bus" | "train";
-    origin: string;
-    destination: string;
-    departure_date: string;
-    limit?: number;
-  }) => {
+  /** GET /api/crawl/transport — live crawl from Alibaba.ir (bus & train) */
+  search: async (
+    params: {
+      transport_type: "bus" | "train";
+      origin: string;
+      destination: string;
+      departure_date: string;
+      passengers?: number;
+      limit?: number;
+    },
+    signal?: AbortSignal,
+  ): Promise<ApiTransportTrip[]> => {
     const qs = new URLSearchParams({
       transport_type: params.transport_type,
       origin: params.origin,
       destination: params.destination,
       departure_date: params.departure_date,
-      limit: String(params.limit ?? 20),
+      passengers: String(params.passengers ?? 1),
+      limit: String(params.limit ?? 40),
     });
-    return request<ApiTransportTrip[]>(`/api/v1/transport/search?${qs}`);
+    const res = await fetch(`/api/crawl/transport?${qs}`, {
+      cache: "no-store",
+      signal,
+    });
+    if (!res.ok) {
+      let errMsg = `خطا در دریافت بلیط‌ها (${res.status})`;
+      try {
+        const err = await res.json();
+        errMsg = err.detail ?? errMsg;
+      } catch {
+        // ignore
+      }
+      throw new Error(errMsg);
+    }
+    return (await res.json()) as ApiTransportTrip[];
   },
 
   /** GET /api/v1/transport/cities/all?transport_type=bus */

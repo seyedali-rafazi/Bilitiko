@@ -1,7 +1,8 @@
-import { Users } from 'lucide-react';
+import { ExternalLink, Users } from 'lucide-react';
 import { Button } from '@/components/ui/shadcn/button';
 import { Card, CardContent } from '@/components/ui/shadcn/card';
 import { Separator } from '@/components/ui/shadcn/separator';
+import ProviderBadge from '@/components/shared/ProviderBadge';
 import type { TransportTrip } from '@/lib/transport-utils';
 import AirlineLogo from '../flights/AirlineLogo';
 
@@ -19,7 +20,7 @@ export default function MobileTransportCard({ trip, onSelect, type }: MobileTran
       <CardContent className="p-4">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <AirlineLogo airline={trip.company} size="sm" />
+            <AirlineLogo airline={trip.company} logoUrl={trip.logo} size="sm" />
             <div>
               <h3 className="text-sm font-bold">{trip.company}</h3>
               <p className="text-xs text-muted-foreground">{trip.tripNumber}</p>
@@ -68,12 +69,16 @@ export default function MobileTransportCard({ trip, onSelect, type }: MobileTran
         )}
 
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Users className="h-3.5 w-3.5 text-status-success" />
-            <span>{trip.availableSeats.toLocaleString('fa-IR')} صندلی</span>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <Users className="h-3.5 w-3.5 text-status-success" />
+              <span>{trip.availableSeats.toLocaleString('fa-IR')} صندلی</span>
+            </div>
+            <ProviderBadge name={trip.providerName} slug={trip.providerSlug} />
           </div>
-          <Button onClick={() => onSelect(trip._id)} size="sm">
-            رزرو بلیط
+          <Button onClick={() => onSelect(trip._id)} size="sm" className="gap-1">
+            <span>{trip.providerName ? `خرید از ${trip.providerName}` : 'رزرو بلیط'}</span>
+            {trip.bookingUrl && <ExternalLink className="h-3 w-3" />}
           </Button>
         </div>
       </CardContent>

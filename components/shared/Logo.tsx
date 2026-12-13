@@ -8,46 +8,45 @@ interface LogoProps {
 
 const sizes = {
   sm: {
-    text: 'text-lg',
-    subtitle: 'text-[8px]',
-    mark: 32,
-    gap: 'gap-2',
+    height: 'h-10',
+    mark: 36,
   },
   md: {
-    text: 'text-2xl',
-    subtitle: 'text-[10px]',
-    mark: 40,
-    gap: 'gap-3',
+    height: 'h-14 lg:h-16',
+    mark: 46,
   },
   lg: {
-    text: 'text-3xl',
-    subtitle: 'text-xs',
-    mark: 48,
-    gap: 'gap-3',
+    height: 'h-20',
+    mark: 56,
   },
 };
 
+/**
+ * Bilitiko orbital logo: airplane orbiting around the Persian wordmark "بیلیتیکو".
+ */
 export default function Logo({ size = 'md', showText = true }: LogoProps) {
   const s = sizes[size];
 
-  return (
-    <Link href="/" className={`flex items-center ${s.gap} hover:opacity-90 transition-all group`}>
-      <div className="relative rounded-[14px] overflow-hidden shadow-lg group-hover:shadow-xl transition-all group-hover:scale-105">
-        <BrandMark size={s.mark} />
-      </div>
+  if (!showText) {
+    return (
+      <Link href="/" className="inline-flex items-center group" aria-label="بیلیتیکو - صفحه اصلی">
+        <BrandMark size={s.mark} className="transition-transform duration-300 group-hover:scale-105" />
+      </Link>
+    );
+  }
 
-      {showText && (
-        <div className="flex flex-col items-start">
-          <h1
-            className={`${s.text} font-bold bg-gradient-to-l from-primary-blue to-primary-shade1 bg-clip-text text-transparent leading-tight`}
-          >
-            بیلیتیکو
-          </h1>
-          <span className={`${s.subtitle} text-neutral-gray5 font-medium tracking-wide`}>
-            رزرو آنلاین بلیط
-          </span>
-        </div>
-      )}
+  return (
+    <Link
+      href="/"
+      className="inline-flex items-center group select-none"
+      aria-label="بیلیتیکو - صفحه اصلی"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/bilitiko-logo.jpg"
+        alt="بیلیتیکو"
+        className={`${s.height} w-auto object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105`}
+      />
     </Link>
   );
 }

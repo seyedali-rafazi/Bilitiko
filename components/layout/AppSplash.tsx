@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import BrandMark from '@/components/shared/BrandMark';
 
 const SPLASH_KEY = 'bilito-splash-shown';
-const MIN_DISPLAY_MS = 2400;
+const MIN_DISPLAY_MS = 2200;
 
 export default function AppSplash() {
   const [visible, setVisible] = useState(false);
@@ -52,24 +51,16 @@ export default function AppSplash() {
       <div className="splash-aurora absolute inset-0" />
 
       <div className="relative z-10 flex flex-col items-center px-6">
-        <div className="splash-logo-wrap mb-8">
-          <div className="splash-orbit splash-orbit-1" />
-          <div className="splash-orbit splash-orbit-2" />
-          <div className="splash-orbit-plane" aria-hidden>
-            <svg viewBox="0 0 24 24" width="18" height="18">
-              <path
-                fill="white"
-                d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"
-              />
-            </svg>
-          </div>
-          <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/25 splash-mark-pulse">
-            <BrandMark size={88} />
-          </div>
+        <div className="mb-7 rounded-3xl bg-white/95 px-8 py-5 shadow-2xl shadow-black/20 splash-mark-pulse">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/bilitiko-logo.jpg"
+            alt="بیلیتیکو"
+            className="h-24 sm:h-28 w-auto object-contain mix-blend-multiply"
+          />
         </div>
 
-        <h1 className="text-4xl font-bold text-white mb-2 tracking-tight">بیلیتیکو</h1>
-        <p className="text-white/70 text-sm mb-10">رزرو آنلاین بلیط سفر</p>
+        <p className="text-white/85 text-sm font-medium mb-8">مقایسه و رزرو آنلاین بلیط سفر</p>
 
         <div className="w-56 h-1.5 bg-white/20 rounded-full overflow-hidden mb-3">
           <div
@@ -77,7 +68,7 @@ export default function AppSplash() {
             style={{ width: `${progress}%` }}
           />
         </div>
-        <p className="text-white/50 text-xs tabular-nums">{progress}%</p>
+        <p className="text-white/60 text-xs tabular-nums">{progress}%</p>
       </div>
     </div>
   );

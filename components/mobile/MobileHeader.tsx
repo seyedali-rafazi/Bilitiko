@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { FaBars, FaUser } from 'react-icons/fa';
+import { MenuIcon, UserIcon } from '@/components/icons/BilitikoIcons';
 import clsx from 'clsx';
 import Logo from '@/components/shared/Logo';
 import MobileMenu from './MobileMenu';
@@ -30,7 +30,7 @@ export default function MobileHeader({ isLoggedIn, title }: MobileHeaderProps) {
             aria-label="منو"
             className="w-10 h-10 flex items-center justify-center"
           >
-            <FaBars className="text-neutral-gray8 text-xl" />
+            <MenuIcon className="text-neutral-gray8 w-5 h-5" />
           </button>
 
           {title ? (
@@ -43,7 +43,7 @@ export default function MobileHeader({ isLoggedIn, title }: MobileHeaderProps) {
             href={loggedIn ? '/account' : '/login'}
             className="w-10 h-10 flex items-center justify-center"
           >
-            <FaUser className={clsx('text-xl', pathname === '/login' ? 'text-primary-blue' : 'text-neutral-gray7')} />
+            <UserIcon className={clsx('w-5 h-5', pathname === '/login' ? 'text-primary-blue' : 'text-neutral-gray7')} />
           </Link>
         </div>
 

@@ -96,19 +96,33 @@ export function formatDateLabel(isoDate: string): {
   return { day: dayLabel, month: monthLabel, weekday };
 }
 
-export function buildDatePriceStrip(
+export interface DatePriceItem {
+  date: string;
+  price: number | null;
+  isLoading: boolean;
+  isCenter: boolean;
+}
+
+function getLocalTodayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function buildDateStripDates(
   centerDate: string | null,
-  basePrice: number,
-) {
-  const center = centerDate || new Date().toISOString().slice(0, 10);
-  return Array.from({ length: 9 }, (_, i) => {
-    const offset = i - 4;
-    const date = addDays(center, offset);
-    const price = Math.round(
-      basePrice * (1 + offset * 0.04 + (Math.abs(offset) % 2) * 0.02),
-    );
-    return { date, offset, price, isCenter: date === center };
-  });
+  count = 9,
+): string[] {
+  const today = getLocalTodayIso();
+  const center = centerDate || today;
+  const half = Math.floor(count / 2);
+  let start = addDays(center, -half);
+  if (center >= today && start < today) {
+    start = today;
+  }
+  return Array.from({ length: count }, (_, i) => addDays(start, i));
 }
 
 export function getStopsLabel(stops: number): string {

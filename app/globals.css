@@ -760,3 +760,21 @@
 ::-webkit-scrollbar-thumb:hover {
     background: #1774a3;
 }
+
+.airport-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.airport-scrollbar::-webkit-scrollbar-track {
+    background: #f5f6f8;
+    border-radius: 9999px;
+}
+
+.airport-scrollbar::-webkit-scrollbar-thumb {
+    background: #5c6676;
+    border-radius: 9999px;
+}
+
+.airport-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #424b57;
+}

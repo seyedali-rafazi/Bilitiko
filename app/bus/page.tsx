@@ -1,18 +1,38 @@
 import type { Metadata } from 'next';
 import PageLayout from '@/components/layout/PageLayout';
-import Hero from '@/components/layout/Hero';
-import MobileTripSearchBox from '@/components/search/MobileTripSearchBox';
-import TripSearchBox from '@/components/search/TripSearchBox';
-import { BANNER_IMAGES } from '@/lib/constants';
+import TransportHeroSearch from '@/components/transport/TransportHeroSearch';
+import TransportDestinationCards from '@/components/transport/TransportDestinationCards';
+import PopularTransportRoutes from '@/components/transport/PopularTransportRoutes';
+import AdvantagesSection from '@/components/home/AdvantagesSection';
+import FAQSection from '@/components/home/FAQSection';
+import BusSeoSection from '@/components/transport/BusSeoSection';
+import { BUS_FAQS } from '@/lib/constants';
 import { constructMetadata } from '@/lib/seo/metadata';
-import { getBreadcrumbSchema, getTravelServiceSchema } from '@/lib/seo/structured-data';
+import {
+  getBreadcrumbSchema,
+  getFAQPageSchema,
+  getTravelServiceSchema,
+} from '@/lib/seo/structured-data';
 import StructuredData from '@/components/seo/StructuredData';
 
 export const metadata: Metadata = constructMetadata({
-  title: 'خرید بلیط اتوبوس بین شهری | رزرو سریع و ارزان بلیط اتوبوس در بیلیتیکو',
-  description: 'خرید آنلاین بلیط اتوبوس بین شهری، مقایسه قیمت شرکت‌های اتوبوس‌رانی، انتخاب صندلی و رزرو با تضمین بهترین نرخ در بیلیتیکو.',
+  title: 'خرید بلیط اتوبوس بین شهری VIP و ارزان | مقایسه زنده قیمت در بیلیتیکو',
+  description:
+    'جستجو و خرید آنلاین بلیط اتوبوس بین شهری VIP و معمولی در بیلیتیکو. مقایسه لحظه‌ای قیمت رویال سفر، همسفر، سیروسفر و ایران‌پیما برای مسیرهای تهران مشهد، اصفهان، شیراز و رشت.',
   path: '/bus',
-  keywords: ['خرید بلیط اتوبوس', 'رزرو بلیط اتوبوس', 'بلیط اتوبوس بین شهری', 'اتوبوس VIP', 'بلیط اتوبوس ارزان'],
+  image: '/bus.webp',
+  keywords: [
+    'خرید بلیط اتوبوس',
+    'رزرو بلیط اتوبوس',
+    'بلیط اتوبوس بین شهری',
+    'بلیط اتوبوس VIP',
+    'بلیط اتوبوس ارزان',
+    'بلیط اتوبوس تهران مشهد',
+    'بلیط اتوبوس تهران اصفهان',
+    'بلیط اتوبوس تهران شیراز',
+    'بلیط اتوبوس تهران رشت',
+    'مقایسه قیمت بلیط اتوبوس',
+  ],
 });
 
 export default function BusPage() {
@@ -21,25 +41,23 @@ export default function BusPage() {
     { name: 'بلیط اتوبوس', item: '/bus' },
   ]);
   const busServiceSchema = getTravelServiceSchema(
-    'خرید بلیط اتوبوس',
-    'رزرو و خرید آنلاین بلیط اتوبوس بین شهری از تمامی شرکت‌های اتوبوس‌رانی با بهترین قیمت.',
+    'خرید آنلاین بلیط اتوبوس بین شهری',
+    'جستجو و مقایسه لحظه‌ای بلیط اتوبوس VIP و معمولی تمامی تعاونی‌های کشور با بهترین قیمت در بیلیتیکو.',
     '/bus'
   );
+  const faqSchema = getFAQPageSchema(BUS_FAQS);
 
   return (
     <PageLayout mobileTitle="بلیط اتوبوس">
       <StructuredData data={breadcrumbs} />
       <StructuredData data={busServiceSchema} />
-      <Hero
-        title="خرید بلیط اتوبوس"
-        subtitle="جستجو و خرید آنلاین بلیط اتوبوس بین‌شهری"
-        backgroundImage={BANNER_IMAGES.bus}
-        height="h-[180px] lg:h-[340px]"
-      />
-      <MobileTripSearchBox mode="bus" />
-      <div className="hidden lg:block">
-        <TripSearchBox mode="bus" />
-      </div>
+      <StructuredData data={faqSchema} />
+      <TransportHeroSearch mode="bus" />
+      <TransportDestinationCards mode="bus" />
+      <PopularTransportRoutes mode="bus" />
+      <AdvantagesSection />
+      <FAQSection items={BUS_FAQS} title="سوالات متداول خرید بلیط اتوبوس" />
+      <BusSeoSection />
     </PageLayout>
   );
 }

@@ -13,6 +13,7 @@ export interface SearchData {
 export interface City {
   code: string;
   name: string;
+  airport?: string;
 }
 
 export interface Flight {
@@ -30,6 +31,9 @@ export interface Flight {
   stops: number;
   class: FlightClass;
   features: string[];
+  providerName?: string;
+  providerSlug?: 'alibaba' | 'mrbilit' | 'jabama';
+  bookingUrl?: string;
 }
 
 export interface TransportTrip {
@@ -45,6 +49,9 @@ export interface TransportTrip {
   price: number;
   availableSeats: number;
   features: string[];
+  providerName?: string;
+  providerSlug?: 'alibaba' | 'mrbilit' | 'jabama';
+  bookingUrl?: string;
 }
 
 export interface Passenger {

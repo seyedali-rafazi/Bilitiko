@@ -23,7 +23,11 @@ export function constructMetadata({
   type = 'website',
   keywords = [],
 }: MetadataProps = {}): Metadata {
-  const fullTitle = title ? siteConfig.titleTemplate.replace('%s', title) : siteConfig.defaultTitle;
+  const fullTitle = title
+    ? title.includes(siteConfig.name)
+      ? title
+      : siteConfig.titleTemplate.replace('%s', title)
+    : siteConfig.defaultTitle;
   const fullDescription = description || siteConfig.defaultDescription;
   
   // Format URL cleanly avoiding double slashes
@@ -38,7 +42,8 @@ export function constructMetadata({
     'رزرو آنلاین بلیط',
     'بلیط قطار',
     'بلیط اتوبوس',
-    'بیمه مسافرتی',
+    'رزرو هتل',
+    'هتل ارزان',
     'بلیط چارتری',
     'بلیط سیستمی',
   ];

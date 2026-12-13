@@ -12,9 +12,9 @@ import TransportResultsHeader from '@/components/transport/TransportResultsHeade
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import { useAppDispatch } from '@/lib/store/hooks';
 import { selectTransport } from '@/lib/store/bookingSlice';
-import { getPriceBounds, getUniqueCompanies, type TransportTrip } from '@/lib/transport-utils';
-import { transportApi } from '@/lib/api';
-import { apiTripToTransportTrip } from '@/lib/api-transforms';
+import { getPriceBounds, getUniqueCompanies } from '@/lib/transport-utils';
+import { getDefaultDepartureDate } from '@/lib/search-utils';
+import { useTransportSearch, useTransportDatePrices } from '@/hooks/queries';
 import { useAuth } from '@/hooks/useAuth';
 
 function TrainResultsContent() {
@@ -26,47 +26,47 @@ function TrainResultsContent() {
   const [selectedCompanies, setSelectedCompanies] = useState<string[]>([]);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, Infinity]);
   const [activeDate, setActiveDate] = useState<string | null>(null);
-  const [allTrips, setAllTrips] = useState<TransportTrip[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [fetchError, setFetchError] = useState('');
 
   const origin = searchParams.get('origin');
   const destination = searchParams.get('destination');
-  const departureDate = searchParams.get('departureDate');
+  const departureDate = searchParams.get('departureDate') || getDefaultDepartureDate();
   const passengers = searchParams.get('passengers');
   const tripType = searchParams.get('tripType');
   const noResults = searchParams.get('empty') === '1';
 
   const displayDate = activeDate ?? departureDate;
+  const passengerCount = Number(passengers || '1') || 1;
 
   useEffect(() => {
     setActiveDate(departureDate);
   }, [departureDate]);
 
-  useEffect(() => {
-    if (!origin || !destination || !departureDate) {
-      setLoading(false);
-      return;
-    }
+  const {
+    data: allTrips = [],
+    isLoading: loading,
+    error,
+  } = useTransportSearch({
+    transport_type: 'train',
+    origin,
+    destination,
+    departureDate: displayDate,
+    passengers: passengerCount,
+  });
 
-    setLoading(true);
-    setFetchError('');
+  const dateStrip = useTransportDatePrices({
+    transport_type: 'train',
+    origin,
+    destination,
+    centerDate: displayDate,
+    passengers: passengerCount,
+    enabled: !loading,
+  });
 
-    transportApi
-      .search({
-        transport_type: 'train',
-        origin,
-        destination,
-        departure_date: departureDate,
-      })
-      .then((res) => {
-        setAllTrips(res.map(apiTripToTransportTrip));
-      })
-      .catch((err: unknown) => {
-        setFetchError(err instanceof Error ? err.message : 'خطا در دریافت قطارها');
-      })
-      .finally(() => setLoading(false));
-  }, [origin, destination, departureDate, passengers]);
+  const fetchError = error
+    ? error instanceof Error
+      ? error.message
+      : 'خطا در دریافت قطارها'
+    : '';
 
   const { min: minPrice, max: maxPrice } = useMemo(() => getPriceBounds(allTrips), [allTrips]);
 
@@ -96,18 +96,17 @@ function TrainResultsContent() {
     return list;
   }, [sort, selectedCompanies, priceRange, allTrips]);
 
-  const basePrice = useMemo(() => {
-    if (trips.length > 0) return Math.min(...trips.map((t) => t.price));
-    return minPrice;
-  }, [trips, minPrice]);
-
   const handleSelectTrip = (tripId: number) => {
+    const trip = allTrips.find((t) => t._id === tripId);
+    if (trip?.bookingUrl) {
+      window.open(trip.bookingUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
     if (!isLoggedIn) {
       const returnUrl = encodeURIComponent(`/booking?tripId=${tripId}&type=train&passengers=${passengers || '1'}`);
       router.push(`/login?returnUrl=${returnUrl}`);
       return;
     }
-    const trip = allTrips.find((t) => t._id === tripId);
     if (trip) {
       dispatch(selectTransport({ trip, transportType: 'train' }));
     }
@@ -139,6 +138,7 @@ function TrainResultsContent() {
             departureDate={displayDate}
             passengers={passengers}
             flightClass={tripType}
+            mode="train"
           />
         </div>
 
@@ -152,7 +152,7 @@ function TrainResultsContent() {
           departureDate={displayDate}
           onCompanyToggle={toggleCompany}
           onPriceRangeChange={setPriceRange}
-          basePrice={basePrice}
+          dateStrip={dateStrip}
           onDateSelect={handleDateSelect}
           type="train"
           companies={getUniqueCompanies(allTrips)}
@@ -171,12 +171,11 @@ function TrainResultsContent() {
             companies={getUniqueCompanies(allTrips)}
           />
 
-          <div className="flex-1 lg:w-[80%] min-w-0">
+          <div className="flex-1 lg:w-[80%] min-w-0 min-h-[70vh] [overflow-anchor:none]">
             <TransportResultsHeader
               sort={sort}
               onSortChange={setSort}
-              departureDate={displayDate}
-              basePrice={basePrice}
+              dateStrip={dateStrip}
               onDateSelect={handleDateSelect}
             />
 
@@ -206,7 +205,7 @@ function TrainResultsContent() {
             ) : (
               <div className="space-y-4">
                 {trips.map((trip, index) => (
-                  <div key={trip._id}>
+                  <div key={`${trip.providerSlug ?? 'p'}-${trip._id}-${index}`}>
                     <div className="hidden lg:block">
                       <TransportCard trip={trip} index={index} onSelect={handleSelectTrip} type="train" />
                     </div>

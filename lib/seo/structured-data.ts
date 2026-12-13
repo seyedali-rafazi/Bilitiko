@@ -11,23 +11,13 @@ export function getOrganizationSchema() {
     name: siteConfig.name,
     alternateName: siteConfig.shortName,
     url: siteConfig.domain,
-    logo: `${siteConfig.domain}/airplane.webp`,
+    logo: `${siteConfig.domain}/bilitiko-logo.jpg`,
     image: `${siteConfig.domain}/airplane.webp`,
     description: siteConfig.defaultDescription,
-    telephone: siteConfig.contact.phone,
-    email: siteConfig.contact.email,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: siteConfig.contact.address,
-      addressLocality: siteConfig.contact.city,
-      addressCountry: siteConfig.contact.country,
+    areaServed: {
+      '@type': 'Country',
+      name: 'Iran',
     },
-    sameAs: [
-      siteConfig.social.telegram,
-      siteConfig.social.instagram,
-      siteConfig.social.twitter,
-      siteConfig.social.linkedin,
-    ],
     priceRange: '$$',
   };
 }

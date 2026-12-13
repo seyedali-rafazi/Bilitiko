@@ -1,5 +1,4 @@
-import { HiOutlineClock } from "react-icons/hi2";
-import { TbPlane } from "react-icons/tb";
+import { ClockIcon, PlaneIcon } from "@/components/icons/BilitikoIcons";
 import { toPersianNum } from "@/lib/utils";
 
 interface FlightRouteTimelineProps {
@@ -43,12 +42,12 @@ export default function FlightRouteTimeline({
           <div className="w-full flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-primary-blue shrink-0" />
             <div className="flex-1 h-px bg-neutral-gray3 relative">
-              <TbPlane className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary-blue text-sm rotate-180" />
+              <PlaneIcon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary-blue w-3.5 h-3.5 rotate-180" />
             </div>
             <span className="w-1.5 h-1.5 rounded-full bg-neutral-gray4 shrink-0" />
           </div>
           <div className="flex items-center gap-1 text-[10px] text-neutral-gray6">
-            <HiOutlineClock className="text-xs" />
+            <ClockIcon className="w-3 h-3" />
             <span>{persianDuration}</span>
           </div>
         </div>
@@ -81,12 +80,12 @@ export default function FlightRouteTimeline({
         <div className="w-full flex items-center">
           <span className="w-2 h-2 rounded-full bg-primary-blue shrink-0 ring-4 ring-primary-tint1" />
           <div className="flex-1 h-0.5 bg-gradient-to-l from-neutral-gray3 to-primary-tint5 mx-1 relative">
-            <TbPlane className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary-blue text-lg rotate-180 bg-white px-1" />
+            <PlaneIcon className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-primary-blue w-5 h-5 rotate-180 bg-white px-0.5" />
           </div>
           <span className="w-2 h-2 rounded-full bg-neutral-gray4 shrink-0" />
         </div>
         <div className="flex items-center gap-1.5 text-xs text-neutral-gray6">
-          <HiOutlineClock className="text-sm text-primary-blue" />
+          <ClockIcon className="w-3.5 h-3.5 text-primary-blue" />
           <span>{persianDuration}</span>
         </div>
       </div>

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { FaCheckCircle, FaHome, FaTicketAlt, FaPlane, FaBus, FaTrain } from 'react-icons/fa';
+import { CheckCircleIcon, HomeIcon, TicketIcon, PlaneIcon, BusIcon, TrainIcon } from '@/components/icons/BilitikoIcons';
 import PageLayout from '@/components/layout/PageLayout';
 import Button from '@/components/ui/Button';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
@@ -34,24 +34,24 @@ function PaymentSuccessContent() {
   }, [code]);
 
   const getTicketIcon = () => {
-    if (!ticket) return <FaTicketAlt className="text-primary-blue text-2xl" />;
+    if (!ticket) return <TicketIcon className="text-primary-blue text-2xl" />;
     
     switch (ticket.type) {
       case 'flight':
-        return <FaPlane className="text-primary-blue text-2xl -rotate-45" />;
+        return <PlaneIcon className="text-primary-blue text-2xl -rotate-45" />;
       case 'bus':
-        return <FaBus className="text-primary-blue text-2xl" />;
+        return <BusIcon className="text-primary-blue text-2xl" />;
       case 'train':
-        return <FaTrain className="text-primary-blue text-2xl" />;
+        return <TrainIcon className="text-primary-blue text-2xl" />;
       default:
-        return <FaTicketAlt className="text-primary-blue text-2xl" />;
+        return <TicketIcon className="text-primary-blue text-2xl" />;
     }
   };
 
   return (
     <PageLayout showFooter={false} mobileTitle="پرداخت موفق">
       <div className="max-w-md mx-auto px-4 py-12 text-center">
-        <FaCheckCircle className="text-status-success text-6xl mx-auto mb-6" />
+        <CheckCircleIcon className="text-status-success text-6xl mx-auto mb-6" />
         <h1 className="text-xl font-bold text-neutral-gray8 mb-2">پرداخت با موفقیت انجام شد</h1>
         <p className="text-sm text-neutral-gray6 mb-6">بلیط شما صادر شد و در بلیط‌های من قابل مشاهده است</p>
 
@@ -89,8 +89,8 @@ function PaymentSuccessContent() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <Link href="/profile?tab=tickets"><Button fullWidth><FaTicketAlt /> بلیط‌های من</Button></Link>
-          <Link href="/"><Button fullWidth variant="secondary"><FaHome /> صفحه اصلی</Button></Link>
+          <Link href="/profile?tab=tickets"><Button fullWidth><TicketIcon /> بلیط‌های من</Button></Link>
+          <Link href="/"><Button fullWidth variant="secondary"><HomeIcon /> صفحه اصلی</Button></Link>
         </div>
       </div>
     </PageLayout>

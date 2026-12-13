@@ -1,11 +1,11 @@
 import {
-  FaUser,
-  FaEnvelope,
-  FaPhone,
-  FaBus,
-  FaPlane,
-  FaTrain,
-} from "react-icons/fa";
+  UserIcon,
+  MailIcon,
+  PhoneIcon,
+  BusIcon,
+  PlaneIcon,
+  TrainIcon,
+} from "@/components/icons/BilitikoIcons";
 import { SecurityBadge } from "./PaymentForm";
 import { toPersianNum } from "@/lib/utils";
 import type { ResolvedBooking } from "@/lib/booking-storage";
@@ -43,10 +43,10 @@ export default function OrderSummary({
 
   const TripIcon =
     resolved.kind === "flight"
-      ? FaPlane
+      ? PlaneIcon
       : resolved.transportType === "bus"
-        ? FaBus
-        : FaTrain;
+        ? BusIcon
+        : TrainIcon;
 
   return (
     <div className="bg-white border border-neutral-gray2 rounded-lg search-box-shadow p-8 sticky top-28">
@@ -100,7 +100,7 @@ export default function OrderSummary({
 
       <div className="border-t border-neutral-gray2 pt-6 mb-6">
         <h3 className="font-bold mb-4 flex items-center gap-2 text-neutral-gray8">
-          <FaUser className="text-primary-blue" />
+          <UserIcon className="text-primary-blue" />
           مسافران:
         </h3>
         <ul className="space-y-3">
@@ -122,18 +122,18 @@ export default function OrderSummary({
 
       <div className="border-t border-neutral-gray2 pt-6">
         <h3 className="font-bold mb-4 flex items-center gap-2 text-neutral-gray8">
-          <FaEnvelope className="text-primary-blue" />
+          <MailIcon className="text-primary-blue" />
           اطلاعات تماس:
         </h3>
         <div className="space-y-3">
           <div className="flex items-center gap-3 text-sm bg-primary-tint1 rounded-lg p-3">
-            <FaEnvelope className="text-primary-blue" />
+            <MailIcon className="text-primary-blue" />
             <span className="text-neutral-gray7 break-all">
               {bookingData.contactInfo.email}
             </span>
           </div>
           <div className="flex items-center gap-3 text-sm bg-green-50 rounded-lg p-3">
-            <FaPhone className="text-green-600" />
+            <PhoneIcon className="text-green-600" />
             <span className="text-neutral-gray7">
               {bookingData.contactInfo.phone}
             </span>

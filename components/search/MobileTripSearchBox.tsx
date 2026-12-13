@@ -2,18 +2,29 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { FaBus, FaExchangeAlt, FaTrain } from 'react-icons/fa';
+import { BusIcon, SwapIcon, TrainIcon, type BilitikoIcon } from '@/components/icons/BilitikoIcons';
 import Button from '@/components/ui/Button';
 import PersianDatePicker from '@/components/ui/PersianDatePicker';
-import { TRANSPORT_CITIES } from '@/lib/constants';
-import { addSearchHistory, buildTripSearchUrl } from '@/lib/search-utils';
+import AirportSelect from '@/components/ui/AirportSelect';
+import { BUS_CITIES, TRAIN_CITIES } from '@/lib/constants';
+import {
+  addSearchHistory,
+  buildTripSearchUrl,
+  getDefaultDepartureDate,
+  validateFlightSearch,
+  type FlightSearchErrors,
+} from '@/lib/search-utils';
+import { toPersianNum } from '@/lib/utils';
 import type { SearchData, TripType } from '@/lib/types';
 
 type TransportMode = 'bus' | 'train';
 
-const MODE_CONFIG: Record<TransportMode, { icon: typeof FaBus; label: string; path: '/bus/results' | '/train/results' }> = {
-  bus: { icon: FaBus, label: 'جستجوی اتوبوس', path: '/bus/results' },
-  train: { icon: FaTrain, label: 'جستجوی قطار', path: '/train/results' },
+const MODE_CONFIG: Record<
+  TransportMode,
+  { icon: BilitikoIcon; label: string; path: '/bus/results' | '/train/results'; emptyText: string }
+> = {
+  bus: { icon: BusIcon, label: 'جستجوی اتوبوس', path: '/bus/results', emptyText: 'شهری یافت نشد' },
+  train: { icon: TrainIcon, label: 'جستجوی قطار', path: '/train/results', emptyText: 'ایستگاهی یافت نشد' },
 };
 
 const tripTypes: { id: TripType; label: string }[] = [
@@ -23,36 +34,53 @@ const tripTypes: { id: TripType; label: string }[] = [
 
 interface MobileTripSearchBoxProps {
   mode: TransportMode;
+  onTripTypeChange?: (tripType: TripType) => void;
 }
 
-export default function MobileTripSearchBox({ mode }: MobileTripSearchBoxProps) {
+export default function MobileTripSearchBox({
+  mode,
+  onTripTypeChange,
+}: MobileTripSearchBoxProps) {
   const router = useRouter();
   const config = MODE_CONFIG[mode];
   const Icon = config.icon;
+  const activeCities = mode === 'bus' ? BUS_CITIES : TRAIN_CITIES;
 
-  const [tripType, setTripType] = useState<TripType>('roundtrip');
+  const [tripType, setTripType] = useState<TripType>('oneway');
+  const [errors, setErrors] = useState<FlightSearchErrors>({});
   const [searchData, setSearchData] = useState<SearchData>({
     origin: '',
     destination: '',
-    departureDate: '',
+    departureDate: getDefaultDepartureDate(),
     returnDate: '',
     passengers: 1,
     flightClass: 'economy',
   });
 
+  const updateField = <K extends keyof SearchData>(key: K, value: SearchData[K]) => {
+    setSearchData((prev) => ({ ...prev, [key]: value }));
+    if (key === 'origin' || key === 'destination' || key === 'departureDate') {
+      setErrors((prev) => ({ ...prev, [key]: undefined }));
+    }
+  };
+
   const swapCities = () => {
     setSearchData((s) => ({ ...s, origin: s.destination, destination: s.origin }));
+    setErrors((prev) => ({ ...prev, origin: undefined, destination: undefined }));
   };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
+    const validation = validateFlightSearch(searchData);
+    if (Object.keys(validation).length > 0) {
+      setErrors(validation);
+      return;
+    }
     if (searchData.origin && searchData.destination) {
       addSearchHistory(`${searchData.origin} به ${searchData.destination}`);
     }
     router.push(buildTripSearchUrl(config.path, searchData, tripType));
   };
-
-  const cityOptions = TRANSPORT_CITIES.map((name) => ({ value: name, label: name }));
 
   return (
     <div className="px-4 -mt-6 relative z-10 mb-6 lg:hidden">
@@ -62,7 +90,10 @@ export default function MobileTripSearchBox({ mode }: MobileTripSearchBoxProps) 
             <button
               key={t.id}
               type="button"
-              onClick={() => setTripType(t.id)}
+              onClick={() => {
+                setTripType(t.id);
+                onTripTypeChange?.(t.id);
+              }}
               className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium ${
                 tripType === t.id
                   ? 'bg-primary-blue text-white'
@@ -74,72 +105,77 @@ export default function MobileTripSearchBox({ mode }: MobileTripSearchBoxProps) 
           ))}
         </div>
 
-        <form onSubmit={handleSearch} className="space-y-3">
-          <select
+        <form onSubmit={handleSearch} noValidate className="space-y-3">
+          <AirportSelect
             value={searchData.origin}
-            onChange={(e) => setSearchData({ ...searchData, origin: e.target.value })}
-            className="w-full h-12 px-4 border border-neutral-gray3 rounded-lg text-sm input-focus"
-            required
-          >
-            <option value="">مبدا</option>
-            {cityOptions.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
-            ))}
-          </select>
+            onChange={(code) => updateField('origin', code)}
+            airports={activeCities}
+            placeholder="مبدا"
+            searchPlaceholder="جستجوی شهر مبدا"
+            emptyText={config.emptyText}
+            showCode={false}
+            iconType={mode}
+            error={errors.origin}
+          />
 
           <div className="flex justify-center -my-1 relative z-10">
             <button
               type="button"
               onClick={swapCities}
+              aria-label="جابجایی مبدا و مقصد"
               className="w-9 h-9 bg-primary-tint1 border border-primary-blue rounded-full flex items-center justify-center"
             >
-              <FaExchangeAlt className="text-primary-blue text-sm rotate-90" />
+              <SwapIcon className="text-primary-blue w-4 h-4 rotate-90" />
             </button>
           </div>
 
-          <select
+          <AirportSelect
             value={searchData.destination}
-            onChange={(e) => setSearchData({ ...searchData, destination: e.target.value })}
-            className="w-full h-12 px-4 border border-neutral-gray3 rounded-lg text-sm input-focus"
-            required
-          >
-            <option value="">مقصد</option>
-            {cityOptions.map((c) => (
-              <option key={c.value} value={c.value}>{c.label}</option>
-            ))}
-          </select>
+            onChange={(code) => updateField('destination', code)}
+            airports={activeCities}
+            placeholder="مقصد"
+            searchPlaceholder="جستجوی شهر مقصد"
+            emptyText={config.emptyText}
+            showCode={false}
+            iconType={mode}
+            error={errors.destination}
+          />
 
           <div className="grid grid-cols-2 gap-3">
-            <div className={tripType !== 'roundtrip' ? 'col-span-2' : ''}>
+            <div className={tripType !== 'roundtrip' ? 'col-span-1' : ''}>
               <PersianDatePicker
                 value={searchData.departureDate}
-                onChange={(value) => setSearchData({ ...searchData, departureDate: value })}
+                onChange={(value) => updateField('departureDate', value)}
                 placeholder="تاریخ رفت"
                 required
+                disablePastDates
               />
+              {errors.departureDate && (
+                <p className="text-xs text-status-error mt-1">{errors.departureDate}</p>
+              )}
             </div>
             {tripType === 'roundtrip' && (
               <PersianDatePicker
                 value={searchData.returnDate}
-                onChange={(value) => setSearchData({ ...searchData, returnDate: value })}
+                onChange={(value) => updateField('returnDate', value)}
                 placeholder="تاریخ برگشت"
                 minDate={searchData.departureDate}
               />
             )}
             <select
               value={searchData.passengers}
-              onChange={(e) => setSearchData({ ...searchData, passengers: parseInt(e.target.value) })}
-              className={`h-12 px-3 border border-neutral-gray3 rounded-lg text-sm input-focus ${
-                tripType !== 'roundtrip' ? 'col-span-1' : ''
-              }`}
+              onChange={(e) => updateField('passengers', parseInt(e.target.value))}
+              className="h-12 px-3 border border-neutral-gray3 rounded-lg text-sm input-focus"
             >
               {[1, 2, 3, 4, 5, 6].map((n) => (
-                <option key={n} value={n}>{n} مسافر</option>
+                <option key={n} value={n}>
+                  {toPersianNum(n)} مسافر
+                </option>
               ))}
             </select>
           </div>
 
-          <Button type="submit" fullWidth>
+          <Button type="submit" fullWidth className="gap-2">
             <span>{config.label}</span>
             <Icon className="w-4 h-4" />
           </Button>

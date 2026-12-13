@@ -1,4 +1,4 @@
-import { FaEnvelope, FaPhone, FaCheckCircle } from 'react-icons/fa';
+import { MailIcon, PhoneIcon, CheckCircleIcon } from '@/components/icons/BilitikoIcons';
 import type { ContactInfo } from '@/lib/types';
 
 interface ContactFormProps {
@@ -10,8 +10,8 @@ export default function ContactForm({ contactInfo, onChange }: ContactFormProps)
   return (
     <div className="bg-white border border-neutral-gray2 rounded-lg search-box-shadow p-8">
       <div className="flex items-center gap-3 mb-6">
-        <div className="bg-primary-shade1 w-12 h-12 rounded-xl flex items-center justify-center">
-          <FaEnvelope className="text-white text-xl" />
+        <div className="w-11 h-11 rounded-xl bg-primary-tint1 border border-primary-tint5/80 text-primary-blue flex items-center justify-center shrink-0">
+          <MailIcon className="w-5 h-5" />
         </div>
         <h2 className="text-2xl font-bold text-neutral-gray8">اطلاعات تماس</h2>
       </div>
@@ -19,7 +19,7 @@ export default function ContactForm({ contactInfo, onChange }: ContactFormProps)
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-neutral-gray8 font-bold text-sm">
-            <FaEnvelope className="text-primary-blue" />
+            <MailIcon className="text-primary-blue w-4 h-4" />
             ایمیل *
           </label>
           <input
@@ -31,14 +31,14 @@ export default function ContactForm({ contactInfo, onChange }: ContactFormProps)
             required
           />
           <p className="text-sm text-neutral-gray6 flex items-center gap-2">
-            <FaCheckCircle className="text-green-600" />
+            <CheckCircleIcon className="text-green-600 w-4 h-4" />
             بلیط به این ایمیل ارسال می‌شود
           </p>
         </div>
 
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-neutral-gray8 font-bold text-sm">
-            <FaPhone className="text-primary-blue" />
+            <PhoneIcon className="text-primary-blue w-4 h-4" />
             شماره موبایل *
           </label>
           <input
@@ -51,7 +51,7 @@ export default function ContactForm({ contactInfo, onChange }: ContactFormProps)
             required
           />
           <p className="text-sm text-neutral-gray6 flex items-center gap-2">
-            <FaCheckCircle className="text-green-600" />
+            <CheckCircleIcon className="text-green-600 w-4 h-4" />
             برای ارسال پیامک تأیید
           </p>
         </div>

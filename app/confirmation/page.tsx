@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { FaCheckCircle, FaHome, FaTicketAlt, FaDownload, FaFilePdf } from 'react-icons/fa';
+import { CheckCircleIcon, HomeIcon, TicketIcon, DownloadIcon, FilePdfIcon } from '@/components/icons/BilitikoIcons';
 import PageLayout from '@/components/layout/PageLayout';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
@@ -130,7 +130,7 @@ export default function ConfirmationPage() {
       <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
         <Card padding="lg">
           <div className="text-6xl mb-6">🎉</div>
-          <FaCheckCircle className="text-green-500 text-5xl mx-auto mb-6" />
+          <CheckCircleIcon className="text-green-500 text-5xl mx-auto mb-6" />
           <h1 className="text-3xl font-bold text-neutral-gray8 mb-4">
             پرداخت با موفقیت انجام شد!
           </h1>
@@ -154,8 +154,8 @@ export default function ConfirmationPage() {
                 </>
               ) : (
                 <>
-                  <FaDownload />
-                  <FaFilePdf />
+                  <DownloadIcon />
+                  <FilePdfIcon />
                   <span>دانلود بلیط PDF</span>
                 </>
               )}
@@ -163,14 +163,14 @@ export default function ConfirmationPage() {
             
             <Link href="/profile?tab=trips">
               <Button>
-                <FaTicketAlt />
+                <TicketIcon />
                 <span>مشاهده سفرهای من</span>
               </Button>
             </Link>
             
             <Link href="/">
               <Button variant="secondary">
-                <FaHome />
+                <HomeIcon />
                 <span>بازگشت به صفحه اصلی</span>
               </Button>
             </Link>

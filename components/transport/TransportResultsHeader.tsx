@@ -10,25 +10,21 @@ import {
 } from '@/components/ui/shadcn/select';
 import { Button } from '@/components/ui/shadcn/button';
 import { cn } from '@/lib/utils';
-import { SORT_OPTIONS, buildDatePriceStrip, formatDateLabel, formatPriceShort } from '@/lib/transport-utils';
+import { SORT_OPTIONS, formatDateLabel, formatPriceShort, type DatePriceItem } from '@/lib/transport-utils';
 
 interface TransportResultsHeaderProps {
   sort: string;
   onSortChange: (sort: string) => void;
-  departureDate: string | null;
-  basePrice: number;
+  dateStrip: DatePriceItem[];
   onDateSelect: (date: string) => void;
 }
 
 export default function TransportResultsHeader({
   sort,
   onSortChange,
-  departureDate,
-  basePrice,
+  dateStrip,
   onDateSelect,
 }: TransportResultsHeaderProps) {
-  const dateStrip = buildDatePriceStrip(departureDate, basePrice);
-
   return (
     <div className="hidden lg:flex items-stretch gap-3 mb-4">
       <div className="w-[20%] shrink-0 space-y-1.5">
@@ -50,8 +46,9 @@ export default function TransportResultsHeader({
       <div className="w-[80%] space-y-1.5">
         <Label className="text-xs text-muted-foreground">قیمت بر اساس تاریخ</Label>
         <div className="flex gap-2 overflow-x-auto">
-          {dateStrip.map(({ date, price, isCenter }) => {
+          {dateStrip.map(({ date, price, isLoading, isCenter }) => {
             const { day, month, weekday } = formatDateLabel(date);
+            const hasPrice = price !== null && price > 0;
             return (
               <Button
                 key={date}
@@ -70,9 +67,27 @@ export default function TransportResultsHeader({
                 <span className={cn('text-[10px]', isCenter ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
                   {month}
                 </span>
-                <span className={cn('text-xs font-bold mt-0.5', !isCenter && 'text-primary')}>
-                  {formatPriceShort(price)}
-                </span>
+                {isLoading ? (
+                  <span
+                    className={cn(
+                      'inline-block h-3.5 w-10 rounded animate-pulse mt-1',
+                      isCenter ? 'bg-primary-foreground/30' : 'bg-muted-foreground/20'
+                    )}
+                  />
+                ) : hasPrice ? (
+                  <span className={cn('text-xs font-bold mt-0.5', !isCenter && 'text-primary')}>
+                    {formatPriceShort(price)}
+                  </span>
+                ) : (
+                  <span
+                    className={cn(
+                      'text-[11px] font-medium mt-0.5',
+                      isCenter ? 'text-primary-foreground/75' : 'text-muted-foreground/70'
+                    )}
+                  >
+                    ناموجود
+                  </span>
+                )}
               </Button>
             );
           })}

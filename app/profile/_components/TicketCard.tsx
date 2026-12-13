@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { FaBus, FaPlane, FaShieldAlt, FaTrain, FaTicketAlt } from 'react-icons/fa';
+import { BusIcon, PlaneIcon, ShieldIcon, TrainIcon, TicketIcon } from '@/components/icons/BilitikoIcons';
 import { Button } from '@/components/ui/shadcn/button';
 import Badge from '@/components/ui/Badge';
 import { getUser } from '@/lib/session';
@@ -37,15 +37,15 @@ export function TicketCard({ ticket }: { ticket: UserTicket }) {
   const getTicketIcon = () => {
     switch (ticket.type) {
       case 'flight':
-        return { icon: <FaPlane className="text-primary-blue -rotate-45" />, bg: 'bg-primary-tint1' };
+        return { icon: <PlaneIcon className="text-primary-blue -rotate-45" />, bg: 'bg-primary-tint1' };
       case 'bus':
-        return { icon: <FaBus className="text-primary-blue" />, bg: 'bg-primary-tint1' };
+        return { icon: <BusIcon className="text-primary-blue" />, bg: 'bg-primary-tint1' };
       case 'train':
-        return { icon: <FaTrain className="text-primary-blue" />, bg: 'bg-primary-tint1' };
+        return { icon: <TrainIcon className="text-primary-blue" />, bg: 'bg-primary-tint1' };
       case 'insurance':
-        return { icon: <FaShieldAlt className="text-status-successDark" />, bg: 'bg-status-successBg' };
+        return { icon: <ShieldIcon className="text-status-successDark" />, bg: 'bg-status-successBg' };
       default:
-        return { icon: <FaTicketAlt className="text-primary-blue" />, bg: 'bg-primary-tint1' };
+        return { icon: <TicketIcon className="text-primary-blue" />, bg: 'bg-primary-tint1' };
     }
   };
 

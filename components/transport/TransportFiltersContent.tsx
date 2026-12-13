@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Bus, Train } from "lucide-react";
 import {
   Card,
@@ -53,6 +54,12 @@ export default function TransportFiltersContent({
   const Icon = type === "bus" ? Bus : Train;
   const label = type === "bus" ? "اتوبوس" : "قطار";
 
+  const [draftRange, setDraftRange] = useState<[number, number]>(priceRange);
+
+  useEffect(() => {
+    setDraftRange(priceRange);
+  }, [priceRange[0], priceRange[1]]);
+
   return (
     <div className={compact ? "space-y-4" : "space-y-4"}>
       <Card>
@@ -90,17 +97,20 @@ export default function TransportFiltersContent({
           min={min}
           max={max}
           step={10000}
-          value={priceRange}
+          value={draftRange}
           onValueChange={(value) =>
+            setDraftRange(value as [number, number])
+          }
+          onValueCommit={(value) =>
             onPriceRangeChange(value as [number, number])
           }
         />
         <div className="flex justify-between text-xs text-muted-foreground mt-3">
-          <span>{formatPriceShort(priceRange[0])}</span>
-          <span>{formatPriceShort(priceRange[1])}</span>
+          <span>{formatPriceShort(draftRange[0])}</span>
+          <span>{formatPriceShort(draftRange[1])}</span>
         </div>
         <p className="text-xs text-muted-foreground mt-1 text-center">
-          {formatPriceFull(priceRange[0])} – {formatPriceFull(priceRange[1])}{" "}
+          {formatPriceFull(draftRange[0])} – {formatPriceFull(draftRange[1])}{" "}
           تومان
         </p>
       </FilterSection>

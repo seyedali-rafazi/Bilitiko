@@ -13,7 +13,7 @@ import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import { useAppDispatch } from "@/lib/store/hooks";
 import { selectFlight } from "@/lib/store/bookingSlice";
 import { getPriceBounds } from "@/lib/flight-utils";
-import { useFlightSearch } from "@/hooks/queries";
+import { useFlightSearch, useFlightDatePrices } from "@/hooks/queries";
 import { useAuth } from "@/hooks/useAuth";
 
 function FlightsContent() {
@@ -40,6 +40,8 @@ function FlightsContent() {
     setActiveDate(departureDate);
   }, [departureDate]);
 
+  const passengerCount = Number(passengers || "1") || 1;
+
   const {
     data: allFlights = [],
     isLoading,
@@ -49,6 +51,16 @@ function FlightsContent() {
     destination,
     departureDate: displayDate,
     flightClass,
+    passengers: passengerCount,
+  });
+
+  const dateStrip = useFlightDatePrices({
+    origin,
+    destination,
+    centerDate: displayDate,
+    flightClass,
+    passengers: passengerCount,
+    enabled: !isLoading,
   });
 
   const fetchError = error
@@ -103,12 +115,12 @@ function FlightsContent() {
     return list;
   }, [sort, selectedAirlines, selectedStops, priceRange, allFlights]);
 
-  const basePrice = useMemo(() => {
-    if (flights.length > 0) return Math.min(...flights.map((f) => f.price));
-    return minPrice;
-  }, [flights, minPrice]);
-
   const handleSelectFlight = (flightId: number) => {
+    const flight = allFlights.find((f) => f._id === flightId);
+    if (flight?.bookingUrl) {
+      window.open(flight.bookingUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
     if (!isLoggedIn) {
       const returnUrl = encodeURIComponent(
         `/booking?flightId=${flightId}&passengers=${passengers}`,
@@ -116,7 +128,6 @@ function FlightsContent() {
       router.push(`/login?returnUrl=${returnUrl}`);
       return;
     }
-    const flight = allFlights.find((f) => f._id === flightId);
     if (flight) {
       dispatch(selectFlight(flight));
     }
@@ -163,7 +174,7 @@ function FlightsContent() {
           onAirlineToggle={toggleAirline}
           onStopsToggle={toggleStops}
           onPriceRangeChange={setPriceRange}
-          basePrice={basePrice}
+          dateStrip={dateStrip}
           onDateSelect={handleDateSelect}
         />
 
@@ -180,12 +191,11 @@ function FlightsContent() {
             onPriceRangeChange={setPriceRange}
           />
 
-          <div className="flex-1 lg:w-[80%] min-w-0">
+          <div className="flex-1 lg:w-[80%] min-w-0 min-h-[70vh] [overflow-anchor:none]">
             <FlightResultsHeader
               sort={sort}
               onSortChange={setSort}
-              departureDate={displayDate}
-              basePrice={basePrice}
+              dateStrip={dateStrip}
               onDateSelect={handleDateSelect}
             />
 
@@ -221,7 +231,7 @@ function FlightsContent() {
             ) : (
               <div className="space-y-4">
                 {flights.map((flight, index) => (
-                  <div key={flight._id}>
+                  <div key={`${flight.providerSlug ?? "p"}-${flight._id}-${index}`}>
                     <div className="hidden lg:block">
                       <FlightCard
                         flight={flight}

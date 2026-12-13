@@ -1,45 +1,78 @@
 import Link from 'next/link';
-import { FaPlane, FaApple, FaGooglePlay, FaInstagram, FaTelegram, FaTwitter, FaLinkedin } from 'react-icons/fa';
+import {
+  PlaneIcon,
+  BusIcon,
+  TrainIcon,
+  HotelIcon,
+  ArrowLeftIcon,
+} from '@/components/icons/BilitikoIcons';
 import { FOOTER_LINKS } from '@/lib/constants';
 import Logo from '../shared/Logo';
 
-const SOCIAL_LINKS = [
-  { icon: FaTelegram, href: 'https://t.me', label: 'تلگرام' },
-  { icon: FaInstagram, href: 'https://instagram.com', label: 'اینستاگرام' },
-  { icon: FaTwitter, href: 'https://twitter.com', label: 'توییتر' },
-  { icon: FaLinkedin, href: 'https://linkedin.com', label: 'لینکدین' },
+const SERVICE_LINKS = [
+  { label: 'بلیط هواپیما', href: '/', icon: PlaneIcon },
+  { label: 'بلیط اتوبوس', href: '/bus', icon: BusIcon },
+  { label: 'بلیط قطار', href: '/train', icon: TrainIcon },
+  { label: 'رزرو هتل', href: '/hotel', icon: HotelIcon },
 ];
 
 export default function Footer() {
   return (
-    <footer className="bg-neutral-gray1 py-8 lg:py-12 border-t border-neutral-gray2 mt-auto">
-      <div className="container mx-auto px-4 max-w-[1224px]">
-        <div className="hidden lg:grid grid-cols-3 gap-12 mb-12">
-          <div className="text-right">
-            <div className="flex items-center gap-3 mb-4 justify-start">
+    <footer className="bg-neutral-gray1 border-t border-neutral-gray2 mt-auto">
+      <div className="container mx-auto px-4 max-w-[1224px] py-10 lg:py-14">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 pb-10 border-b border-neutral-gray2">
+          {/* Brand overview */}
+          <div className="md:col-span-5 text-right space-y-4">
+            <div className="flex items-center justify-start">
               <Logo />
             </div>
-            <p className="text-base text-neutral-gray7 mb-4 leading-relaxed">
-              تلفن پشتیبانی:{' '}
-              <a href="tel:0214045" className="text-primary-blue font-bold hover:underline">
-                021-4045
-              </a>
+            <p className="text-sm lg:text-base text-neutral-gray7 leading-relaxed max-w-md">
+              بیلیتیکو سامانه هوشمند جستجو و مقایسه آنلاین بلیط هواپیما، اتوبوس،
+              قطار و رزرو هتل است تا سفرهای داخلی و خارجی خود را ساده‌تر و
+              سریع‌تر برنامه‌ریزی کنید.
             </p>
-            <p className="text-base text-neutral-gray7 leading-relaxed">
-              آدرس دفتر مرکزی: تهران، میدان آزادی، خیابان آزادی، خیابان جیحون، طوس غربی.
-            </p>
+            <div className="pt-1">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-primary-blue hover:text-primary-shade1 transition-colors"
+              >
+                <span>ارتباط با پشتیبانی آنلاین</span>
+                <ArrowLeftIcon className="w-4 h-4" />
+              </Link>
+            </div>
           </div>
 
-          <div className="text-right">
-            <h3 className="text-xl font-bold text-neutral-gray7 mb-4 pb-2 border-b border-neutral-gray2">
-              میانبر
+          {/* Services */}
+          <div className="md:col-span-4 text-right">
+            <h3 className="text-base lg:text-lg font-bold text-neutral-gray9 mb-4">
+              خدمات سفر
             </h3>
-            <ul className="space-y-2">
+            <ul className="space-y-2.5">
+              {SERVICE_LINKS.map(({ label, href, icon: Icon }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    className="inline-flex items-center gap-2.5 text-sm lg:text-base text-neutral-gray7 hover:text-primary-blue transition-colors"
+                  >
+                    <Icon className="w-4 h-4 text-primary-blue/80" />
+                    <span>{label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Useful links */}
+          <div className="md:col-span-3 text-right">
+            <h3 className="text-base lg:text-lg font-bold text-neutral-gray9 mb-4">
+              راهنما و اطلاعات
+            </h3>
+            <ul className="space-y-2.5">
               {FOOTER_LINKS.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="text-base text-neutral-gray7 hover:text-primary-blue transition-colors"
+                    className="text-sm lg:text-base text-neutral-gray7 hover:text-primary-blue transition-colors"
                   >
                     {item.label}
                   </Link>
@@ -47,69 +80,23 @@ export default function Footer() {
               ))}
             </ul>
           </div>
-
-          <div className="text-right">
-            <h3 className="text-xl font-bold text-neutral-gray8 mb-4">اپلیکیشن بیلیتیکو</h3>
-            <p className="text-base text-neutral-gray7 mb-6 leading-relaxed">
-              با نصب اپلیکیشن بیلیتیکو راحتی و سرعت در رزرو بلیط هواپیما را داشته باشید.
-            </p>
-            <div className="flex gap-3">
-              <a
-                href="https://apps.apple.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 bg-primary-shade2 hover:bg-primary-shade3 text-white rounded-lg px-4 py-3 flex items-center justify-center gap-2 transition-colors"
-              >
-                <FaApple className="text-xl" />
-                <span className="text-sm font-bold">App Store</span>
-              </a>
-              <a
-                href="https://play.google.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 bg-primary-shade2 hover:bg-primary-shade3 text-white rounded-lg px-4 py-3 flex items-center justify-center gap-2 transition-colors"
-              >
-                <FaGooglePlay className="text-lg" />
-                <span className="text-sm font-bold">Play Store</span>
-              </a>
-            </div>
-          </div>
         </div>
 
-        <div className="lg:hidden text-center py-4 space-y-3">
-          <div className="flex items-center justify-center gap-2">
-            <FaPlane className="text-primary-blue -rotate-45" />
-            <span className="font-bold text-primary-blue">بیلیتیکو</span>
-          </div>
-          <div className="flex flex-wrap justify-center gap-3">
-            {FOOTER_LINKS.slice(0, 3).map((item) => (
-              <Link key={item.href} href={item.href} className="text-xs text-neutral-gray6 hover:text-primary-blue">
-                {item.label}
-              </Link>
-            ))}
-          </div>
-          <p className="text-sm text-neutral-gray6">
-            پشتیبانی:{' '}
-            <a href="tel:0214045" className="text-primary-blue">021-4045</a>
-          </p>
-          <p className="text-xs text-neutral-gray5">© بیلیتیکو - رزرو بلیط هواپیما</p>
-        </div>
-
-        <div className="hidden lg:flex flex-col md:flex-row items-center justify-between pt-8 border-t border-neutral-gray2 gap-4">
-          <p className="text-sm text-neutral-gray6">© ۱۴۰۵ بیلیتیکو - تمامی حقوق محفوظ است</p>
+        {/* Bottom bar */}
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs lg:text-sm text-neutral-gray6">
+          <p>© ۱۴۰۵ بیلیتیکو — تمامی حقوق محفوظ است</p>
           <div className="flex items-center gap-4">
-            {SOCIAL_LINKS.map(({ icon: Icon, href, label }) => (
-              <a
-                key={label}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className="w-10 h-10 rounded-full bg-white border border-neutral-gray3 flex items-center justify-center text-neutral-gray6 hover:text-primary-blue hover:border-primary-blue transition-colors"
-              >
-                <Icon className="text-lg" />
-              </a>
-            ))}
+            <Link href="/terms" className="hover:text-primary-blue transition-colors">
+              قوانین و مقررات
+            </Link>
+            <span className="text-neutral-gray3">•</span>
+            <Link href="/refund" className="hover:text-primary-blue transition-colors">
+              استرداد بلیط
+            </Link>
+            <span className="text-neutral-gray3">•</span>
+            <Link href="/guide" className="hover:text-primary-blue transition-colors">
+              راهنمای خرید
+            </Link>
           </div>
         </div>
       </div>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { FaArrowRight, FaLock } from 'react-icons/fa';
+import { ArrowRightIcon, LockIcon } from '@/components/icons/BilitikoIcons';
 import PageLayout from '@/components/layout/PageLayout';
 import PageHeader from '@/components/layout/PageHeader';
 import PaymentMethodSelector, { CardForm } from '@/components/payment/PaymentForm';
@@ -143,7 +143,7 @@ export default function PaymentPage() {
 
               <div className="flex gap-4">
                 <Button type="button" variant="secondary" fullWidth onClick={() => router.back()} disabled={processing}>
-                  <FaArrowRight />
+                  <ArrowRightIcon />
                   <span>بازگشت</span>
                 </Button>
                 <Button type="submit" fullWidth disabled={processing}>
@@ -153,7 +153,7 @@ export default function PaymentPage() {
                     </>
                   ) : (
                     <>
-                      <FaLock />
+                      <LockIcon />
                       <span>پرداخت امن</span>
                     </>
                   )}

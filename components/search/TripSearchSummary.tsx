@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { IconType } from "react-icons";
+import type { BilitikoIcon } from "@/components/icons/BilitikoIcons";
 import { getCityName } from "@/lib/search-utils";
 import { toPersianNum } from "@/lib/utils";
 import { format as formatJalali } from "date-fns-jalali";
@@ -10,7 +10,7 @@ interface TripSearchSummaryProps {
   departureDate: string | null;
   passengers: string | null;
   tripType?: string | null;
-  icon: IconType;
+  icon: BilitikoIcon;
   title: string;
   backHref: string;
 }
@@ -29,8 +29,8 @@ export default function TripSearchSummary({
     <div className="bg-white border border-neutral-gray2 rounded-xl search-box-shadow p-4 lg:p-6 mb-6 lg:mb-8">
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-3">
-          <div className="bg-primary-blue p-2 rounded-lg">
-            <Icon className="text-white text-lg" />
+          <div className="w-10 h-10 rounded-xl bg-primary-tint1 border border-primary-tint5/80 text-primary-blue flex items-center justify-center shrink-0">
+            <Icon className="w-5 h-5" />
           </div>
           <h2 className="text-xl lg:text-2xl font-bold text-neutral-gray8">
             {title}

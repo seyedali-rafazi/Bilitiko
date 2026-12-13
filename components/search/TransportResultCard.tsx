@@ -29,7 +29,7 @@ export default function TransportResultCard({
       <CardContent className="flex flex-col lg:flex-row lg:items-stretch p-0">
         <div className="flex-1 p-5 lg:p-6">
           <div className="flex items-center gap-3 mb-5">
-            <AirlineLogo airline={trip.company} size="lg" />
+            <AirlineLogo airline={trip.company} logoUrl={trip.logo} size="lg" />
             <div className="min-w-0">
               <h3 className="text-base font-bold truncate">{trip.company}</h3>
               <p className="text-xs text-muted-foreground mt-0.5">

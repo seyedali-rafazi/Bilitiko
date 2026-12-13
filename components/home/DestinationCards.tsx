@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { ArrowLeftIcon } from "@/components/icons/BilitikoIcons";
 import { DESTINATIONS as FALLBACK_DESTINATIONS } from "@/lib/constants";
 import { buildFlightSearchUrl } from "@/lib/search-utils";
 import { usePopularDestinations } from "@/hooks/queries";
@@ -12,6 +13,10 @@ interface DestinationItem {
   destinationCode: string;
 }
 
+const DESTINATION_IMAGE_OVERRIDES: Record<string, string> = {
+  KIH: "/destinations/kish.jpg",
+};
+
 export default function DestinationCards() {
   const router = useRouter();
   const { data: apiDestinations } = usePopularDestinations();
@@ -21,10 +26,13 @@ export default function DestinationCards() {
       ? apiDestinations.map((d) => ({
           title: d.title,
           subtitle: d.subtitle,
-          image: d.image || "",
+          image: DESTINATION_IMAGE_OVERRIDES[d.destination_code] || d.image || "",
           destinationCode: d.destination_code,
         }))
-      : FALLBACK_DESTINATIONS;
+      : FALLBACK_DESTINATIONS.map((d) => ({
+          ...d,
+          image: DESTINATION_IMAGE_OVERRIDES[d.destinationCode] || d.image,
+        }));
 
   const openDestination = (destinationCode: string) => {
     const today = new Date().toISOString().split("T")[0];
@@ -35,73 +43,65 @@ export default function DestinationCards() {
         departureDate: today,
         passengers: 1,
         flightClass: "economy",
-      }),
+      })
     );
   };
 
   if (destinations.length < 3) return null;
 
   return (
-    <div className="container mx-auto px-4 mb-12 max-w-[1224px]">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
-        {destinations.slice(0, 2).map((dest) => (
-          <div
+    <section className="container mx-auto px-4 mb-14 max-w-[1224px]">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {destinations.slice(0, 3).map((dest) => (
+          <button
             key={dest.destinationCode}
-            className="relative h-[152px] rounded-xl overflow-hidden group cursor-pointer"
+            type="button"
             onClick={() => openDestination(dest.destinationCode)}
-            onKeyDown={(e) =>
-              e.key === "Enter" && openDestination(dest.destinationCode)
-            }
-            role="button"
-            tabIndex={0}
+            style={{ minHeight: 232 }}
+            className="group relative flex flex-col justify-between h-60 w-full rounded-2xl overflow-hidden text-right bg-slate-900 shadow-sm hover:shadow-xl transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue focus-visible:ring-offset-2"
           >
-            <div className="absolute inset-0 bg-gradient-to-l from-[#010846]/70 via-[#010846]/30 to-transparent z-10" />
-            <div
-              className="absolute inset-0 bg-cover bg-center bg-neutral-gray3 transition-transform duration-500 group-hover:scale-105"
-              style={{
-                backgroundImage: dest.image ? `url(${dest.image})` : undefined,
-              }}
-            />
-            <div className="absolute bottom-5 right-5 text-white z-20 text-right">
-              <h3 className="text-lg lg:text-xl font-bold mb-2">
-                {dest.title}
-              </h3>
-              <span className="inline-block px-4 py-2 border border-white/80 rounded-lg text-xs lg:text-sm hover:bg-white/15 transition-colors">
-                {dest.subtitle}
+            {/* Background photo */}
+            {dest.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={dest.image}
+                alt={dest.title}
+                loading="lazy"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+            )}
+
+            {/* Editorial dark scrim */}
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-slate-950/10 transition-opacity duration-300 group-hover:from-slate-950/95" />
+
+            {/* Top-left IATA pill */}
+            <div className="relative z-10 w-full p-4 flex justify-end">
+              <span
+                dir="ltr"
+                className="px-2.5 py-1 rounded-full bg-black/30 backdrop-blur-md border border-white/15 text-[11px] font-semibold tracking-wider text-white/95"
+              >
+                {dest.destinationCode}
               </span>
             </div>
-          </div>
-        ))}
 
-        <div
-          className="relative h-[152px] md:h-[328px] md:row-span-2 rounded-xl overflow-hidden group cursor-pointer"
-          onClick={() => openDestination(destinations[2].destinationCode)}
-          onKeyDown={(e) =>
-            e.key === "Enter" &&
-            openDestination(destinations[2].destinationCode)
-          }
-          role="button"
-          tabIndex={0}
-        >
-          <div className="absolute inset-0 bg-gradient-to-l from-[#010846]/70 via-[#010846]/30 to-transparent z-10" />
-          <div
-            className="absolute inset-0 bg-cover bg-center bg-neutral-gray3 transition-transform duration-500 group-hover:scale-105"
-            style={{
-              backgroundImage: destinations[2].image
-                ? `url(${destinations[2].image})`
-                : undefined,
-            }}
-          />
-          <div className="absolute bottom-5 right-5 text-white z-20 text-right">
-            <h3 className="text-lg lg:text-xl font-bold mb-2">
-              {destinations[2].title}
-            </h3>
-            <span className="inline-block px-4 py-2 border border-white/80 rounded-lg text-xs lg:text-sm hover:bg-white/15 transition-colors">
-              {destinations[2].subtitle}
-            </span>
-          </div>
-        </div>
+            {/* Bottom-right RTL content */}
+            <div className="relative z-10 w-full p-5 flex flex-col gap-3">
+              <h3 className="text-xl lg:text-2xl font-bold text-white leading-snug">
+                {dest.title}
+              </h3>
+
+              <div className="flex items-center justify-between pt-2.5 border-t border-white/15">
+                <span className="text-xs lg:text-sm font-medium text-white/90 group-hover:text-white transition-colors">
+                  {dest.subtitle}
+                </span>
+                <span className="w-8 h-8 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center transition-all duration-300 group-hover:bg-primary-blue group-hover:border-primary-blue group-hover:-translate-x-0.5 shrink-0">
+                  <ArrowLeftIcon className="w-4 h-4 text-white" />
+                </span>
+              </div>
+            </div>
+          </button>
+        ))}
       </div>
-    </div>
+    </section>
   );
 }

@@ -1,25 +1,52 @@
 'use client';
 
 import { useState } from 'react';
-import { FaPlane, FaExchangeAlt } from 'react-icons/fa';
+import { PlaneIcon, SwapIcon } from '@/components/icons/BilitikoIcons';
 import Button from '@/components/ui/Button';
 import PersianDatePicker from '@/components/ui/PersianDatePicker';
-import { CITIES } from '@/lib/constants';
+import AirportSelect from '@/components/ui/AirportSelect';
+import {
+  DOMESTIC_AIRPORTS,
+  INTERNATIONAL_AIRPORTS,
+  FLIGHT_TYPE_OPTIONS,
+} from '@/lib/constants';
 import { useFlightSearch } from '@/hooks/useFlightSearch';
 import type { SearchData, TripType } from '@/lib/types';
 
 const tripTypes: { id: TripType; label: string }[] = [
   { id: 'oneway', label: 'رفت' },
   { id: 'roundtrip', label: 'رفت و برگشت' },
-  { id: 'multi', label: 'چند مسیره' },
 ];
 
-export default function MobileSearchBox() {
+interface MobileSearchBoxProps {
+  onFlightTypeChange?: (flightType: string) => void;
+}
+
+export default function MobileSearchBox({
+  onFlightTypeChange,
+}: MobileSearchBoxProps = {}) {
   const [tripType, setTripType] = useState<TripType>('roundtrip');
-  const [flightType, setFlightType] = useState('system');
+  const [flightType, setFlightType] = useState<string>('system');
   const { searchData, errors, swapCities, updateField, submitSearch } = useFlightSearch();
 
-  const cityOptions = CITIES.map((c) => ({ value: c.code, label: c.name }));
+  const activeAirports =
+    flightType === 'international' ? INTERNATIONAL_AIRPORTS : DOMESTIC_AIRPORTS;
+
+  const handleFlightTypeChange = (nextType: string) => {
+    setFlightType(nextType);
+    onFlightTypeChange?.(nextType);
+    const nextList =
+      nextType === 'international' ? INTERNATIONAL_AIRPORTS : DOMESTIC_AIRPORTS;
+    if (searchData.origin && !nextList.some((a) => a.code === searchData.origin)) {
+      updateField('origin', '');
+    }
+    if (
+      searchData.destination &&
+      !nextList.some((a) => a.code === searchData.destination)
+    ) {
+      updateField('destination', '');
+    }
+  };
 
   return (
     <div className="px-4 -mt-6 relative z-10 mb-6 lg:hidden">
@@ -42,15 +69,11 @@ export default function MobileSearchBox() {
         </div>
 
         <div className="flex gap-2 mb-4">
-          {[
-            { id: 'charter', label: 'چارتر' },
-            { id: 'system', label: 'سیستمی' },
-            { id: 'international', label: 'خارجی' },
-          ].map((t) => (
+          {FLIGHT_TYPE_OPTIONS.map((t) => (
             <button
               key={t.id}
               type="button"
-              onClick={() => setFlightType(t.id)}
+              onClick={() => handleFlightTypeChange(t.id)}
               className={`flex-1 py-2 rounded-lg text-xs border ${
                 flightType === t.id
                   ? 'bg-primary-tint1 border-primary-blue text-primary-blue font-bold'
@@ -64,45 +87,36 @@ export default function MobileSearchBox() {
 
         <form onSubmit={submitSearch} noValidate className="space-y-3">
           <div className="relative">
-            <select
+            <AirportSelect
               value={searchData.origin}
-              onChange={(e) => updateField('origin', e.target.value)}
-              className={`w-full h-12 px-4 border rounded-lg text-sm input-focus ${
-                errors.origin ? 'border-status-error' : 'border-neutral-gray3'
-              }`}
-            >
-              <option value="">مبدا</option>
-              {cityOptions.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
-              ))}
-            </select>
-            {errors.origin && <p className="text-xs text-status-error mt-1">{errors.origin}</p>}
+              onChange={(code) => updateField('origin', code)}
+              airports={activeAirports}
+              placeholder="مبدا"
+              searchPlaceholder="جستجوی مبدا"
+              error={errors.origin}
+            />
           </div>
 
           <div className="flex justify-center -my-1 relative z-10">
             <button
               type="button"
               onClick={swapCities}
+              aria-label="جابجایی مبدا و مقصد"
               className="w-9 h-9 bg-primary-tint1 border border-primary-blue rounded-full flex items-center justify-center"
             >
-              <FaExchangeAlt className="text-primary-blue text-sm rotate-90" />
+              <SwapIcon className="text-primary-blue w-4 h-4 rotate-90" />
             </button>
           </div>
 
           <div>
-            <select
+            <AirportSelect
               value={searchData.destination}
-              onChange={(e) => updateField('destination', e.target.value)}
-              className={`w-full h-12 px-4 border rounded-lg text-sm input-focus ${
-                errors.destination ? 'border-status-error' : 'border-neutral-gray3'
-              }`}
-            >
-              <option value="">مقصد</option>
-              {cityOptions.map((c) => (
-                <option key={c.value} value={c.value}>{c.label}</option>
-              ))}
-            </select>
-            {errors.destination && <p className="text-xs text-status-error mt-1">{errors.destination}</p>}
+              onChange={(code) => updateField('destination', code)}
+              airports={activeAirports}
+              placeholder="مقصد"
+              searchPlaceholder="جستجوی مقصد"
+              error={errors.destination}
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -145,7 +159,7 @@ export default function MobileSearchBox() {
 
           <Button type="submit" fullWidth>
             <span>جستجوی پرواز</span>
-            <FaPlane className="w-4 h-4" />
+            <PlaneIcon className="w-4 h-4" />
           </Button>
         </form>
       </div>

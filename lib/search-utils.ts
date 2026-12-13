@@ -35,8 +35,14 @@ export function buildTripSearchUrl(
 export function parseRouteHistory(item: string): { origin: string; destination: string } | null {
   const parts = item.split(' به ');
   if (parts.length !== 2) return null;
-  const origin = CITIES.find((c) => c.name === parts[0].trim())?.code;
-  const destination = CITIES.find((c) => c.name === parts[1].trim())?.code;
+  const findCode = (label: string) => {
+    const trimmed = label.trim();
+    return CITIES.find(
+      (c) => c.name === trimmed || c.name.split('،')[0].trim() === trimmed
+    )?.code;
+  };
+  const origin = findCode(parts[0]);
+  const destination = findCode(parts[1]);
   if (!origin || !destination) return null;
   return { origin, destination };
 }

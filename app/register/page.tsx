@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { FaUser } from 'react-icons/fa';
+import { UserIcon } from '@/components/icons/BilitikoIcons';
 import PageLayout from '@/components/layout/PageLayout';
 import Hero from '@/components/layout/Hero';
 import Card from '@/components/ui/Card';
@@ -112,7 +112,7 @@ export default function RegisterPage() {
             />
 
             <Button type="submit" fullWidth disabled={loading}>
-              <FaUser />
+              <UserIcon />
               <span>{loading ? 'در حال ثبت نام…' : 'ثبت نام'}</span>
             </Button>
           </form>

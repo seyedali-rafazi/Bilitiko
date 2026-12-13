@@ -1,4 +1,4 @@
-import { FaUser, FaIdCard, FaCalendarAlt, FaVenusMars } from "react-icons/fa";
+import { UserIcon, IdCardIcon, CalendarIcon, GenderIcon } from "@/components/icons/BilitikoIcons";
 import PersianDatePicker from "@/components/ui/PersianDatePicker";
 import type { Passenger } from "@/lib/types";
 import { toPersianNum } from "@/lib/utils";
@@ -17,8 +17,8 @@ export default function PassengerForm({
   return (
     <div className="bg-white border border-neutral-gray2 rounded-lg search-box-shadow p-8">
       <div className="flex items-center gap-3 mb-6">
-        <div className="bg-primary-blue w-12 h-12 rounded-xl flex items-center justify-center">
-          <FaUser className="text-white text-xl" />
+        <div className="w-11 h-11 rounded-xl bg-primary-tint1 border border-primary-tint5/80 text-primary-blue flex items-center justify-center shrink-0">
+          <UserIcon className="w-5 h-5" />
         </div>
         <div>
           <h2 className="text-2xl font-bold text-neutral-gray8">
@@ -35,7 +35,7 @@ export default function PassengerForm({
       <div className="grid md:grid-cols-2 gap-6">
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-neutral-gray8 font-bold text-sm">
-            <FaUser className="text-primary-blue" />
+            <UserIcon className="text-primary-blue w-4 h-4" />
             نام *
           </label>
           <input
@@ -50,7 +50,7 @@ export default function PassengerForm({
 
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-neutral-gray8 font-bold text-sm">
-            <FaUser className="text-primary-blue" />
+            <UserIcon className="text-primary-blue w-4 h-4" />
             نام خانوادگی *
           </label>
           <input
@@ -65,7 +65,7 @@ export default function PassengerForm({
 
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-neutral-gray8 font-bold text-sm">
-            <FaIdCard className="text-primary-blue" />
+            <IdCardIcon className="text-primary-blue w-4 h-4" />
             کد ملی *
           </label>
           <input
@@ -82,7 +82,7 @@ export default function PassengerForm({
 
         <div className="space-y-2">
           <label className="flex items-center gap-2 text-neutral-gray8 font-bold text-sm">
-            <FaCalendarAlt className="text-primary-blue" />
+            <CalendarIcon className="text-primary-blue w-4 h-4" />
             تاریخ تولد *
           </label>
           <PersianDatePicker
@@ -96,7 +96,7 @@ export default function PassengerForm({
 
         <div className="space-y-2 md:col-span-2">
           <label className="flex items-center gap-2 text-neutral-gray8 font-bold text-sm">
-            <FaVenusMars className="text-primary-blue" />
+            <GenderIcon className="text-primary-blue w-4 h-4" />
             جنسیت *
           </label>
           <div className="grid grid-cols-2 gap-4">

@@ -5,10 +5,10 @@ export const siteConfig = {
   name: 'بیلیتیکو',
   shortName: 'Bilitiko',
   domain: process.env.NEXT_PUBLIC_SITE_URL || 'https://bilitiko.com',
-  defaultTitle: 'بیلیتیکو | رزرو آنلاین بلیط هواپیما، قطار، اتوبوس و بیمه مسافرتی',
+  defaultTitle: 'بیلیتیکو | رزرو آنلاین بلیط هواپیما، قطار، اتوبوس و هتل',
   titleTemplate: '%s | بیلیتیکو',
   defaultDescription:
-    'خرید و رزرو آنلاین بلیط هواپیما داخلی و خارجی، بلیط قطار، اتوبوس و بیمه مسافرتی با بهترین قیمت، پشتیبانی ۲۴ ساعته و استرداد آنی.',
+    'خرید و رزرو آنلاین بلیط هواپیما داخلی و خارجی، بلیط قطار، اتوبوس و رزرو هتل با بهترین قیمت، مقایسه لحظه‌ای و پشتیبانی ۲۴ ساعته.',
   locale: 'fa_IR',
   type: 'website',
   ogImage: '/airplane.webp',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { FaPhone, FaEnvelope, FaMapMarkerAlt } from 'react-icons/fa';
+import { PhoneIcon, MailIcon, PinIcon } from '@/components/icons/BilitikoIcons';
 import PageLayout from '@/components/layout/PageLayout';
 import Hero from '@/components/layout/Hero';
 import Card from '@/components/ui/Card';
@@ -61,7 +61,7 @@ export default function ContactClient() {
           <div className="space-y-6">
             <Card padding="lg">
               <div className="flex items-center gap-4 mb-4">
-                <FaPhone className="text-primary-blue text-2xl" />
+                <PhoneIcon className="text-primary-blue text-2xl" />
                 <div>
                   <h3 className="font-bold text-neutral-gray8">تلفن پشتیبانی</h3>
                   <a href="tel:0214045" className="text-neutral-gray6 hover:text-primary-blue">021-4045</a>
@@ -70,7 +70,7 @@ export default function ContactClient() {
             </Card>
             <Card padding="lg">
               <div className="flex items-center gap-4 mb-4">
-                <FaEnvelope className="text-primary-blue text-2xl" />
+                <MailIcon className="text-primary-blue text-2xl" />
                 <div>
                   <h3 className="font-bold text-neutral-gray8">ایمیل</h3>
                   <a href="mailto:support@bilito.ir" className="text-neutral-gray6 hover:text-primary-blue">support@bilito.ir</a>
@@ -79,7 +79,7 @@ export default function ContactClient() {
             </Card>
             <Card padding="lg">
               <div className="flex items-center gap-4">
-                <FaMapMarkerAlt className="text-primary-blue text-2xl" />
+                <PinIcon className="text-primary-blue text-2xl" />
                 <div>
                   <h3 className="font-bold text-neutral-gray8">آدرس</h3>
                   <p className="text-neutral-gray6">

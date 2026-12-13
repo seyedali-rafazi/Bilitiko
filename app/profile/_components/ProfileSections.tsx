@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { FaBus, FaPlane, FaSync, FaSuitcase, FaTrain, FaTicketAlt } from 'react-icons/fa';
+import { BusIcon, PlaneIcon, RefreshIcon, SuitcaseIcon, TrainIcon, TicketIcon } from '@/components/icons/BilitikoIcons';
 import { Card, CardContent } from '@/components/ui/shadcn/card';
 import { Button } from '@/components/ui/shadcn/button';
 import Badge from '@/components/ui/Badge';
@@ -52,7 +52,7 @@ export function AccountSection({
             <div className="py-8"><LoadingSpinner message="در حال بارگذاری..." /></div>
           ) : tickets.length === 0 ? (
             <div className="text-center py-10">
-              <FaTicketAlt className="text-4xl text-neutral-gray4 mx-auto mb-3" />
+              <TicketIcon className="text-4xl text-neutral-gray4 mx-auto mb-3" />
               <p className="text-neutral-gray6 mb-4">هنوز بلیط یا بیمه‌نامه‌ای ندارید</p>
               <div className="flex flex-wrap justify-center gap-3">
                 <Link href="/"><Button size="sm">جستجوی پرواز</Button></Link>
@@ -87,7 +87,7 @@ export function TicketsSection({
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-neutral-gray8">همه بلیط‌ها و بیمه‌ها</h2>
           <Button variant="outline" size="sm" onClick={onRefresh} disabled={loading}>
-            <FaSync className={loading ? 'animate-spin' : ''} />
+            <RefreshIcon className={loading ? 'animate-spin' : ''} />
             <span className="mr-1">بروزرسانی</span>
           </Button>
         </div>
@@ -96,7 +96,7 @@ export function TicketsSection({
           <div className="py-12"><LoadingSpinner message="در حال بارگذاری..." /></div>
         ) : tickets.length === 0 ? (
           <div className="text-center py-16">
-            <FaTicketAlt className="text-5xl text-neutral-gray4 mx-auto mb-4" />
+            <TicketIcon className="text-5xl text-neutral-gray4 mx-auto mb-4" />
             <p className="text-neutral-gray6 mb-6">بلیط یا بیمه‌نامه‌ای ندارید</p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link href="/"><Button>جستجوی پرواز</Button></Link>
@@ -134,7 +134,7 @@ export function TripsSection({
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-neutral-gray8">سفرهای من</h2>
           <Button variant="outline" size="sm" onClick={onRefresh} disabled={loading}>
-            <FaSync className={loading ? 'animate-spin' : ''} />
+            <RefreshIcon className={loading ? 'animate-spin' : ''} />
             <span className="mr-1">بروزرسانی</span>
           </Button>
         </div>
@@ -143,7 +143,7 @@ export function TripsSection({
           <div className="py-12"><LoadingSpinner message="در حال بارگذاری..." /></div>
         ) : travelTickets.length === 0 ? (
           <div className="text-center py-16">
-            <FaSuitcase className="text-5xl text-neutral-gray4 mx-auto mb-4" />
+            <SuitcaseIcon className="text-5xl text-neutral-gray4 mx-auto mb-4" />
             <p className="text-xl text-neutral-gray6 mb-6">هنوز سفری رزرو نکرده‌اید</p>
             <Link href="/"><Button>جستجوی پرواز</Button></Link>
           </div>
@@ -154,9 +154,9 @@ export function TripsSection({
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <div className="bg-primary-tint1 p-3 rounded-lg">
-                      {ticket.type === 'flight' && <FaPlane className="text-primary-blue text-xl -rotate-45" />}
-                      {ticket.type === 'bus' && <FaBus className="text-primary-blue text-xl" />}
-                      {ticket.type === 'train' && <FaTrain className="text-primary-blue text-xl" />}
+                      {ticket.type === 'flight' && <PlaneIcon className="text-primary-blue text-xl -rotate-45" />}
+                      {ticket.type === 'bus' && <BusIcon className="text-primary-blue text-xl" />}
+                      {ticket.type === 'train' && <TrainIcon className="text-primary-blue text-xl" />}
                     </div>
                     <div>
                       <h3 className="text-lg font-bold text-neutral-gray8">{ticket.title}</h3>

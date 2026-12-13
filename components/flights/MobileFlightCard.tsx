@@ -1,11 +1,12 @@
 'use client';
 
-import { Users } from 'lucide-react';
+import { ExternalLink, Users } from 'lucide-react';
 import { Button } from '@/components/ui/shadcn/button';
 import { Card, CardContent } from '@/components/ui/shadcn/card';
 import { Separator } from '@/components/ui/shadcn/separator';
 import AirlineLogo from '@/components/flights/AirlineLogo';
 import FlightRouteTimeline from '@/components/flights/FlightRouteTimeline';
+import ProviderBadge from '@/components/shared/ProviderBadge';
 import type { Flight } from '@/lib/types';
 
 interface MobileFlightCardProps {
@@ -19,7 +20,12 @@ export default function MobileFlightCard({ flight, onSelect }: MobileFlightCardP
       <CardContent className="p-4">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <AirlineLogo airline={flight.airline} size="sm" />
+            <AirlineLogo
+              airline={flight.airline}
+              logoUrl={flight.logo}
+              flightNumber={flight.flightNumber}
+              size="sm"
+            />
             <div className="min-w-0">
               <p className="font-bold text-sm truncate">{flight.airline}</p>
               <p className="text-[11px] text-muted-foreground">{flight.flightNumber}</p>
@@ -50,12 +56,16 @@ export default function MobileFlightCard({ flight, onSelect }: MobileFlightCardP
         <Separator className="mb-3" />
 
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-            <Users className="h-3.5 w-3.5" />
-            <span>{flight.availableSeats.toLocaleString('fa-IR')} صندلی</span>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <Users className="h-3.5 w-3.5" />
+              <span>{flight.availableSeats.toLocaleString('fa-IR')} صندلی</span>
+            </div>
+            <ProviderBadge name={flight.providerName} slug={flight.providerSlug} />
           </div>
-          <Button size="sm" onClick={() => onSelect(flight._id)}>
-            انتخاب
+          <Button size="sm" onClick={() => onSelect(flight._id)} className="gap-1">
+            <span>{flight.providerName ? `خرید از ${flight.providerName}` : 'انتخاب'}</span>
+            {flight.bookingUrl && <ExternalLink className="h-3 w-3" />}
           </Button>
         </div>
       </CardContent>

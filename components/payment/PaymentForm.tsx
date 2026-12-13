@@ -1,6 +1,6 @@
 'use client';
 
-import { FaLock } from 'react-icons/fa';
+import { LockIcon } from '@/components/icons/BilitikoIcons';
 import PaymentMethodIcon from '@/components/payment/PaymentMethodIcon';
 import { formatCardNumber, formatCvv, formatExpiry } from '@/lib/card-format';
 import { cn } from '@/lib/utils';
@@ -136,7 +136,7 @@ export function SecurityBadge() {
   return (
     <div className="bg-green-50 border border-green-200 rounded-lg p-4 mt-6">
       <div className="flex items-center gap-3">
-        <FaLock className="text-green-600 text-2xl" />
+        <LockIcon className="text-green-600 text-2xl" />
         <div>
           <p className="text-sm font-bold text-green-800">پرداخت امن</p>
           <p className="text-xs text-green-700">از طریق درگاه بانکی معتبر</p>

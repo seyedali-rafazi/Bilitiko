@@ -2,7 +2,7 @@
 
 import { useState, Suspense, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
+import { ArrowLeftIcon, ArrowRightIcon } from '@/components/icons/BilitikoIcons';
 import PageLayout from '@/components/layout/PageLayout';
 import PageHeader from '@/components/layout/PageHeader';
 import PassengerForm from '@/components/booking/PassengerForm';
@@ -114,12 +114,12 @@ function BookingContent() {
 
           <div className="flex gap-4">
             <Button type="button" variant="secondary" fullWidth onClick={() => router.back()}>
-              <FaArrowRight />
+              <ArrowRightIcon />
               <span>بازگشت</span>
             </Button>
             <Button type="submit" fullWidth>
               <span>ادامه و پرداخت</span>
-              <FaArrowLeft />
+              <ArrowLeftIcon />
             </Button>
           </div>
         </form>

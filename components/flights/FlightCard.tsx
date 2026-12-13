@@ -1,9 +1,10 @@
-import { Users } from 'lucide-react';
+import { ExternalLink, Users } from 'lucide-react';
 import { Button } from '@/components/ui/shadcn/button';
 import { Card, CardContent } from '@/components/ui/shadcn/card';
 import { Separator } from '@/components/ui/shadcn/separator';
 import AirlineLogo from '@/components/flights/AirlineLogo';
 import FlightRouteTimeline from '@/components/flights/FlightRouteTimeline';
+import ProviderBadge from '@/components/shared/ProviderBadge';
 import type { Flight } from '@/lib/types';
 
 interface FlightCardProps {
@@ -20,12 +21,20 @@ export default function FlightCard({ flight, index, onSelect }: FlightCardProps)
     >
       <CardContent className="flex items-stretch p-0">
         <div className="flex-1 p-5 lg:p-6">
-          <div className="flex items-center gap-3 mb-5">
-            <AirlineLogo airline={flight.airline} size="lg" />
-            <div className="min-w-0">
-              <h3 className="text-base font-bold truncate">{flight.airline}</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">{flight.flightNumber}</p>
+          <div className="flex items-center justify-between gap-3 mb-5">
+            <div className="flex items-center gap-3 min-w-0">
+              <AirlineLogo
+                airline={flight.airline}
+                logoUrl={flight.logo}
+                flightNumber={flight.flightNumber}
+                size="lg"
+              />
+              <div className="min-w-0">
+                <h3 className="text-base font-bold truncate">{flight.airline}</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">{flight.flightNumber}</p>
+              </div>
             </div>
+            <ProviderBadge name={flight.providerName} slug={flight.providerSlug} />
           </div>
 
           <FlightRouteTimeline
@@ -68,8 +77,9 @@ export default function FlightCard({ flight, index, onSelect }: FlightCardProps)
             <span>{flight.availableSeats.toLocaleString('fa-IR')} صندلی</span>
           </div>
 
-          <Button onClick={() => onSelect(flight._id)} className="w-full">
-            انتخاب پرواز
+          <Button onClick={() => onSelect(flight._id)} className="w-full gap-1.5">
+            <span>{flight.providerName ? `خرید از ${flight.providerName}` : 'انتخاب پرواز'}</span>
+            {flight.bookingUrl && <ExternalLink className="h-3.5 w-3.5" />}
           </Button>
         </div>
       </CardContent>
