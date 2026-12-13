@@ -23,7 +23,8 @@ export const siteConfig = {
   shortName: 'Bilitiko',
   domain: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   googleSiteVerification:
-    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() || undefined,
+    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
+    'TvG4wgNmSaWYTLmZIOen7YpLL9Mxv1P1yvA-GmmB_Co',
   defaultTitle: 'بیلیتیکو | رزرو آنلاین بلیط هواپیما، قطار، اتوبوس و هتل',
   titleTemplate: '%s | بیلیتیکو',
   defaultDescription:
