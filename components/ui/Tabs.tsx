@@ -18,7 +18,7 @@ interface TabsProps {
 
 export default function Tabs({ tabs, activeTab, onChange, className }: TabsProps) {
   return (
-    <ShadTabs value={activeTab} onValueChange={onChange} className={className}>
+    <ShadTabs dir="rtl" value={activeTab} onValueChange={onChange} className={className}>
       <TabsList className="h-auto w-full justify-start gap-2 overflow-x-auto bg-transparent p-0 scrollbar-hide">
         {tabs.map((tab) => (
           <TabsTrigger

@@ -63,20 +63,16 @@ export default function HotelSearchBox({
   return (
     <div className="container mx-auto px-4 -mt-10 lg:-mt-16 relative z-20 mb-12">
       <div className="bg-white rounded-xl border border-neutral-gray2 search-box-shadow p-5 lg:p-6 max-w-[1226px] mx-auto">
-        <div className="flex items-center justify-between gap-4 mb-5 pb-4 border-b border-neutral-gray2 flex-wrap">
-          <Tabs
-            tabs={stayTabs}
-            activeTab={stayType}
-            onChange={(id) => {
-              const next = id as "all" | "villa";
-              setStayType(next);
-              onStayTypeChange?.(next);
-            }}
-          />
-          <span className="text-xs font-medium text-primary-blue bg-primary-tint1 border border-primary-tint5/70 px-3 py-1.5 rounded-lg">
-            مقایسه زنده هتل، ویلا و اقامتگاه
-          </span>
-        </div>
+        <Tabs
+          tabs={stayTabs}
+          activeTab={stayType}
+          onChange={(id) => {
+            const next = id as "all" | "villa";
+            setStayType(next);
+            onStayTypeChange?.(next);
+          }}
+          className="mb-5 pb-4 border-b border-neutral-gray2"
+        />
 
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
