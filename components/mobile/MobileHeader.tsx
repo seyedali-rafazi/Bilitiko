@@ -67,15 +67,12 @@ export default function MobileHeader({ isLoggedIn, title }: MobileHeaderProps) {
               <Link
                 href="/login"
                 className={clsx(
-                  'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold border whitespace-nowrap transition-colors',
-                  isAuthPage
-                    ? 'bg-primary-blue text-white border-primary-blue'
-                    : 'bg-primary-tint1/60 text-primary-blue border-primary-blue/25 hover:bg-primary-tint1'
+                  'inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 px-3 sm:px-3.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-medium whitespace-nowrap shadow-sm transition-colors',
+                  isAuthPage && 'ring-2 ring-primary/25'
                 )}
               >
-                <span>ورود</span>
-                <span className="opacity-50">|</span>
-                <span>ثبت‌نام</span>
+                <UserIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                <span>ورود / ثبت نام</span>
               </Link>
             )}
           </div>

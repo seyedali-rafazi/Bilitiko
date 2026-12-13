@@ -20,7 +20,7 @@ interface MobileMenuProps {
 
 export default function MobileMenu({ open, onClose, isLoggedIn = false }: MobileMenuProps) {
   const pathname = usePathname();
-  const { isAdmin } = useAuth();
+  const { isAdmin, logout } = useAuth();
   const links = isLoggedIn ? MOBILE_MENU_LOGGED_IN : MOBILE_MENU_LOGGED_OUT;
 
   useEffect(() => {
@@ -112,14 +112,17 @@ export default function MobileMenu({ open, onClose, isLoggedIn = false }: Mobile
 
         {isLoggedIn && (
           <div className="p-4 border-t border-neutral-gray2 shrink-0">
-            <Link
-              href="/"
-              onClick={onClose}
-              className="flex items-center gap-2 text-status-error px-4 py-3"
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                void logout();
+              }}
+              className="w-full flex items-center gap-2 text-status-error px-4 py-3 rounded-lg hover:bg-red-50 transition-colors"
             >
               <SignOutIcon className="w-4 h-4" />
               <span>خروج از حساب</span>
-            </Link>
+            </button>
           </div>
         )}
 

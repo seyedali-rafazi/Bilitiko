@@ -9,7 +9,6 @@ import PageLayout from "@/components/layout/PageLayout";
 import SuccessAnimation from "@/components/ui/SuccessAnimation";
 import { MailIcon, LockIcon } from "@/components/icons/BilitikoIcons";
 import { useAuth } from "@/hooks/useAuth";
-import { getUser } from "@/lib/session";
 import { authApi } from "@/lib/api";
 import { useToast } from "@/components/providers/ToastProvider";
 import { toFarsiError } from "@/lib/error-messages";
@@ -18,7 +17,7 @@ import { sanitizeReturnUrl } from "@/lib/utils";
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { loginWithApi } = useAuth();
+  const { ready, isLoggedIn, isAdmin, loginWithApi } = useAuth();
   const { success, error: toastError, info } = useToast();
 
   const [email, setEmail] = useState("");
@@ -35,11 +34,9 @@ export default function LoginPage() {
     : "";
 
   useEffect(() => {
-    const cachedUser = getUser();
-    if (!cachedUser) return;
-    const isAdminUser = cachedUser.role === 0 || cachedUser.role === 1;
-    router.replace(isAdminUser ? "/admin" : safeExplicitReturnUrl || "/");
-  }, [router, safeExplicitReturnUrl]);
+    if (!ready || !isLoggedIn || done) return;
+    router.replace(isAdmin ? "/admin" : safeExplicitReturnUrl || "/");
+  }, [ready, isLoggedIn, isAdmin, done, router, safeExplicitReturnUrl]);
 
   // Show a welcome-back toast after successful registration redirect
   useEffect(() => {

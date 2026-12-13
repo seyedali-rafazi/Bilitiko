@@ -18,7 +18,7 @@ export default function PageLayout({
   showFooter = true,
   className = 'min-h-screen bg-white',
   mobileTitle,
-  isLoggedIn = false,
+  isLoggedIn,
   hideMobileHeader = false,
 }: PageLayoutProps) {
   return (

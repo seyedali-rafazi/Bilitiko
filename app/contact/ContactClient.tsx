@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Mail, MessageSquarePlus, Send } from 'lucide-react';
 import PageLayout from '@/components/layout/PageLayout';
@@ -8,14 +8,12 @@ import Hero from '@/components/layout/Hero';
 import Card from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
-import { useAuth } from '@/hooks/useAuth';
 import { contactApi, type ContactMessage } from '@/lib/api';
 import { BANNER_IMAGES } from '@/lib/constants';
 import { useToast } from '@/components/providers/ToastProvider';
 import { toFarsiError } from '@/lib/error-messages';
 
 export default function ContactClient() {
-  const { user } = useAuth();
   const { success, error: toastError } = useToast();
 
   const [form, setForm] = useState({
@@ -28,16 +26,6 @@ export default function ContactClient() {
   const [createdMessage, setCreatedMessage] = useState<ContactMessage | null>(
     null,
   );
-
-  useEffect(() => {
-    if (!user) return;
-    const fullName = `${user.firstName ?? ''} ${user.lastName ?? ''}`.trim();
-    setForm((prev) => ({
-      ...prev,
-      name: prev.name || fullName,
-      email: prev.email || user.email || '',
-    }));
-  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,7 +43,7 @@ export default function ContactClient() {
         message: form.message.trim(),
       });
       setCreatedMessage(saved);
-      setForm((prev) => ({ ...prev, subject: '', message: '' }));
+      setForm({ name: '', email: '', subject: '', message: '' });
       success(`پیام شما با کد پیگیری ${saved.reference_code} ثبت شد.`);
     } catch (err: unknown) {
       toastError(toFarsiError(err, 'خطا در ارسال پیام. لطفاً دوباره تلاش کنید.'));
