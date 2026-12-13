@@ -352,33 +352,6 @@ export default function AboutPage() {
             </div>
           </article>
         </section>
-
-        {/* Contact & E-E-A-T Box */}
-        <section className="bg-primary-tint1 border border-primary-tint5/60 rounded-2xl p-6 lg:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="space-y-2 text-right">
-            <h2 className="text-lg lg:text-xl font-bold text-primary-shade4">
-              سوالی دارید یا نیاز به راهنمایی دارید؟
-            </h2>
-            <p className="text-sm text-neutral-gray7 leading-relaxed">
-              تیم پشتیبانی بیلیتیکو آماده پاسخگویی به سوالات شما درباره خرید بلیط،
-              مقایسه قیمت‌ها و رزرو هتل است.
-            </p>
-            <div className="flex flex-wrap gap-4 pt-1 text-xs lg:text-sm text-primary-shade3 font-medium">
-              <span>تلفن پشتیبانی: {siteConfig.contact.phone}</span>
-              <span>•</span>
-              <span>ایمیل: {siteConfig.contact.email}</span>
-              <span>•</span>
-              <span>نشانی: {siteConfig.contact.address}</span>
-            </div>
-          </div>
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 bg-primary-blue hover:bg-primary-shade1 text-white text-sm font-semibold px-6 py-3 rounded-xl transition-colors shrink-0"
-          >
-            <span>تماس با ما</span>
-            <ArrowLeftIcon className="w-4 h-4" />
-          </Link>
-        </section>
       </div>
 
       <FAQSection items={ABOUT_FAQS} title="سوالات متداول درباره بیلیتیکو" />

@@ -79,7 +79,7 @@ export default function LoginPage() {
   if (done) {
     return (
       <PageLayout showFooter={false} mobileTitle="ورود">
-        <div className="max-w-md mx-auto px-4 py-16 text-center">
+        <div className="min-h-[calc(100vh-80px)] flex flex-col items-center justify-center px-4 text-center">
           <SuccessAnimation />
           <h2 className="text-lg font-bold text-neutral-gray8 mt-4">
             ورود موفق!

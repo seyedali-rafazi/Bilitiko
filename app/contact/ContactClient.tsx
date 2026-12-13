@@ -10,6 +10,7 @@ import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { contactApi, type ContactMessage } from '@/lib/api';
+import { BANNER_IMAGES } from '@/lib/constants';
 import { useToast } from '@/components/providers/ToastProvider';
 import { toFarsiError } from '@/lib/error-messages';
 
@@ -68,7 +69,9 @@ export default function ContactClient() {
       <Hero
         title="تماس با ما و پشتیبانی ایمیلی"
         subtitle="پیام خود را ارسال کنید تا پاسخ کارشناسان بیلیتیکو به ایمیل شما ارسال شود"
-        height="h-[220px]"
+        backgroundImage={BANNER_IMAGES.support}
+        height="h-[190px] lg:h-[310px]"
+        variant="illustrated"
       />
 
       <div className="container mx-auto px-4 py-10 max-w-3xl">

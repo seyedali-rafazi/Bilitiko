@@ -13,6 +13,7 @@ export const BANNER_IMAGES = {
   hotel: '/banners/hotel-city.webp',
   hotelCity: '/banners/hotel-city.webp',
   hotelVilla: '/banners/hotel-villa.webp',
+  support: '/banners/support-contact.webp',
 } as const;
 
 export const DOMESTIC_AIRPORTS: City[] = [
