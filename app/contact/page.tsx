@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import ContactClient from './ContactClient';
 import { constructMetadata } from '@/lib/seo/metadata';
-import { getBreadcrumbSchema, getOrganizationSchema } from '@/lib/seo/structured-data';
+import { getBreadcrumbSchema, getContactPageSchema } from '@/lib/seo/structured-data';
 import StructuredData from '@/components/seo/StructuredData';
 
 export const metadata: Metadata = constructMetadata({
@@ -16,12 +16,12 @@ export default function ContactPage() {
     { name: 'صفحه اصلی', item: '/' },
     { name: 'تماس با ما', item: '/contact' },
   ]);
-  const organizationSchema = getOrganizationSchema();
+  const contactPageSchema = getContactPageSchema();
 
   return (
     <>
       <StructuredData data={breadcrumbs} />
-      <StructuredData data={organizationSchema} />
+      <StructuredData data={contactPageSchema} />
       <ContactClient />
     </>
   );

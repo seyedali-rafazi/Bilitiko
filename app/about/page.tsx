@@ -21,7 +21,6 @@ import { siteConfig } from '@/lib/seo/site-config';
 import {
   getBreadcrumbSchema,
   getFAQPageSchema,
-  getOrganizationSchema,
 } from '@/lib/seo/structured-data';
 import StructuredData from '@/components/seo/StructuredData';
 import type { FAQ } from '@/lib/types';
@@ -136,7 +135,6 @@ export default function AboutPage() {
     { name: 'صفحه اصلی', item: '/' },
     { name: 'درباره ما', item: '/about' },
   ]);
-  const organizationSchema = getOrganizationSchema();
   const faqSchema = getFAQPageSchema(ABOUT_FAQS);
   const aboutPageSchema = {
     '@context': 'https://schema.org',
@@ -154,7 +152,6 @@ export default function AboutPage() {
   return (
     <PageLayout mobileTitle="درباره ما">
       <StructuredData data={breadcrumbs} />
-      <StructuredData data={organizationSchema} />
       <StructuredData data={aboutPageSchema} />
       <StructuredData data={faqSchema} />
 

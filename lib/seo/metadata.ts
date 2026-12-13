@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { siteConfig } from './site-config';
+import { getCanonicalUrl, siteConfig } from './site-config';
 
 interface MetadataProps {
   title?: string;
@@ -7,6 +7,7 @@ interface MetadataProps {
   path?: string;
   image?: string;
   noindex?: boolean;
+  includeAlternates?: boolean;
   type?: 'website' | 'article';
   keywords?: string[];
 }
@@ -17,9 +18,10 @@ interface MetadataProps {
 export function constructMetadata({
   title,
   description,
-  path = '',
+  path = '/',
   image = siteConfig.ogImage,
   noindex = false,
+  includeAlternates = !noindex,
   type = 'website',
   keywords = [],
 }: MetadataProps = {}): Metadata {
@@ -29,11 +31,11 @@ export function constructMetadata({
       : siteConfig.titleTemplate.replace('%s', title)
     : siteConfig.defaultTitle;
   const fullDescription = description || siteConfig.defaultDescription;
-  
-  // Format URL cleanly avoiding double slashes
-  const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  const canonicalUrl = `${siteConfig.domain}${path === '' ? '' : cleanPath}`;
-  const imageUrl = image.startsWith('http') ? image : `${siteConfig.domain}${image.startsWith('/') ? image : `/${image}`}`;
+
+  const canonicalUrl = getCanonicalUrl(path);
+  const imageUrl = image.startsWith('http')
+    ? image
+    : `${siteConfig.domain}${image.startsWith('/') ? image : `/${image}`}`;
 
   const defaultKeywords = [
     'بیلیتیکو',
@@ -51,16 +53,32 @@ export function constructMetadata({
   const allKeywords = Array.from(new Set([...defaultKeywords, ...keywords]));
 
   return {
-    title: title ? title : siteConfig.defaultTitle,
+    title: fullTitle,
     description: fullDescription,
+    applicationName: siteConfig.name,
     keywords: allKeywords,
+    authors: [{ name: siteConfig.name, url: `${siteConfig.domain}/` }],
+    creator: siteConfig.name,
+    publisher: siteConfig.name,
     metadataBase: new URL(siteConfig.domain),
-    alternates: {
-      canonical: canonicalUrl,
-      languages: {
-        'fa-IR': canonicalUrl,
-      },
-    },
+    ...(includeAlternates
+      ? {
+          alternates: {
+            canonical: canonicalUrl,
+            languages: {
+              'fa-IR': canonicalUrl,
+              'x-default': canonicalUrl,
+            },
+          },
+        }
+      : {}),
+    ...(siteConfig.googleSiteVerification
+      ? {
+          verification: {
+            google: siteConfig.googleSiteVerification,
+          },
+        }
+      : {}),
     openGraph: {
       title: fullTitle,
       description: fullDescription,
@@ -71,7 +89,7 @@ export function constructMetadata({
           url: imageUrl,
           width: 1200,
           height: 630,
-          alt: title || siteConfig.name,
+          alt: fullTitle,
         },
       ],
       locale: siteConfig.locale,

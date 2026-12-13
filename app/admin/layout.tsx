@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { constructMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
-  title: "پنل مدیریت | بیلیتیکو",
+export const metadata: Metadata = constructMetadata({
+  title: "پنل مدیریت",
   description: "پنل مدیریت و نظارت بر کاربران و رزروهای بیلیتیکو",
-  robots: { index: false, follow: false },
-};
+  noindex: true,
+});
 
 export default function AdminLayout({
   children,

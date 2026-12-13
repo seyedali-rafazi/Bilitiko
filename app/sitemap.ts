@@ -1,72 +1,30 @@
 import type { MetadataRoute } from 'next';
-import { siteConfig } from '@/lib/seo/site-config';
+import { getCanonicalUrl } from '@/lib/seo/site-config';
+
+const LAST_CONTENT_UPDATE = new Date('2026-12-13T00:00:00.000Z');
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = siteConfig.domain;
-  const lastModified = new Date();
-
-  // Public indexable routes with priorities and update frequencies
+  // Public indexable routes matching exact canonical URLs (no redirects, 200 OK)
   const routes: {
-    url: string;
-    lastModified: Date;
-    changeFrequency: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+    path: string;
+    changeFrequency: 'daily' | 'weekly' | 'monthly';
     priority: number;
   }[] = [
-    {
-      url: `${baseUrl}`,
-      lastModified,
-      changeFrequency: 'daily',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/flights`,
-      lastModified,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/train`,
-      lastModified,
-      changeFrequency: 'daily',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/bus`,
-      lastModified,
-      changeFrequency: 'daily',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/hotel`,
-      lastModified,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/guide`,
-      lastModified,
-      changeFrequency: 'weekly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/terms`,
-      lastModified,
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    },
+    { path: '/', changeFrequency: 'daily', priority: 1.0 },
+    { path: '/flights', changeFrequency: 'daily', priority: 0.9 },
+    { path: '/hotel', changeFrequency: 'daily', priority: 0.9 },
+    { path: '/train', changeFrequency: 'daily', priority: 0.8 },
+    { path: '/bus', changeFrequency: 'daily', priority: 0.8 },
+    { path: '/about', changeFrequency: 'weekly', priority: 0.7 },
+    { path: '/guide', changeFrequency: 'weekly', priority: 0.7 },
+    { path: '/contact', changeFrequency: 'monthly', priority: 0.6 },
+    { path: '/terms', changeFrequency: 'monthly', priority: 0.5 },
   ];
 
-  return routes;
+  return routes.map(({ path, changeFrequency, priority }) => ({
+    url: getCanonicalUrl(path),
+    lastModified: LAST_CONTENT_UPDATE,
+    changeFrequency,
+    priority,
+  }));
 }
