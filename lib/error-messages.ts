@@ -19,6 +19,14 @@ const errorMap: ErrorEntry[] = [
   [/user with this email already exists/i, 'این ایمیل قبلاً ثبت شده است.'],
 
   // Auth
+  [/email not verified/i, 'ایمیل شما هنوز تأیید نشده است. لطفاً کد تأیید ارسال شده به ایمیل خود را وارد کنید.'],
+  [/invalid verification code/i, 'کد تأیید وارد شده اشتباه است.'],
+  [/verification code has expired/i, 'کد تأیید منقضی شده است. لطفاً درخواست ارسال مجدد کد بدهید.'],
+  [/too many invalid attempts/i, 'تعداد تلاش‌های ناموفق بیش از حد مجاز است. لطفاً کد جدید دریافت کنید.'],
+  [/please wait before requesting a new code/i, 'لطفاً کمی صبر کنید و سپس دوباره درخواست کد دهید.'],
+  [/email is already verified/i, 'این ایمیل قبلاً تأیید شده است. می‌توانید وارد حساب کاربری خود شوید.'],
+  [/email service is not configured/i, 'سرویس ارسال ایمیل پیکربندی نشده است. لطفاً با پشتیبانی تماس بگیرید.'],
+  [/failed to send verification email/i, 'خطا در ارسال ایمیل تأیید. لطفاً دوباره تلاش کنید.'],
   [/incorrect.*email.*password/i, 'ایمیل یا رمز عبور اشتباه است.'],
   [/invalid credentials/i, 'ایمیل یا رمز عبور اشتباه است.'],
   [/no active account/i, 'حساب کاربری با این مشخصات یافت نشد.'],

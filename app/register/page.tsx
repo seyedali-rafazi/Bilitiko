@@ -1,10 +1,12 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import AuthLayout from '@/components/auth/AuthLayout';
 import GoogleAuthButton from '@/components/auth/GoogleAuthButton';
+import PageLayout from '@/components/layout/PageLayout';
+import SuccessAnimation from '@/components/ui/SuccessAnimation';
 import {
   UserIcon,
   MailIcon,
@@ -12,12 +14,33 @@ import {
   LockIcon,
 } from '@/components/icons/BilitikoIcons';
 import { authApi } from '@/lib/api';
+import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/components/providers/ToastProvider';
 import { toFarsiError } from '@/lib/error-messages';
 
-export default function RegisterPage() {
+const OTP_LENGTH = 6;
+const DEFAULT_COOLDOWN = 60;
+
+function toEnglishDigits(value: string): string {
+  return value
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/\D/g, '');
+}
+
+function formatCountdown(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function RegisterContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { loginWithApi } = useAuth();
   const { success, error: toastError } = useToast();
+
+  const [step, setStep] = useState<'form' | 'otp' | 'done'>('form');
   const [form, setForm] = useState({
     firstName: '',
     lastName: '',
@@ -29,6 +52,43 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const [pendingEmail, setPendingEmail] = useState('');
+  const [otpDigits, setOtpDigits] = useState<string[]>(Array(OTP_LENGTH).fill(''));
+  const [verifying, setVerifying] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  // Support deep-linking directly to the OTP step (e.g. from /login when email is unverified)
+  useEffect(() => {
+    const verifyFlag = searchParams.get('verify');
+    const emailParam = searchParams.get('email');
+    if (verifyFlag === '1' && emailParam) {
+      const normalized = emailParam.trim().toLowerCase();
+      setPendingEmail(normalized);
+      setForm((prev) => ({ ...prev, email: normalized }));
+      setStep('otp');
+      setCooldown(DEFAULT_COOLDOWN);
+    }
+  }, [searchParams]);
+
+  // Countdown timer for resending OTP
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setInterval(() => {
+      setCooldown((prev) => (prev > 1 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [cooldown]);
+
+  // Auto-focus first OTP input when entering OTP step
+  useEffect(() => {
+    if (step === 'otp') {
+      const id = setTimeout(() => otpInputRefs.current[0]?.focus(), 50);
+      return () => clearTimeout(id);
+    }
+  }, [step]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,21 +105,242 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
+      const trimmedEmail = form.email.trim().toLowerCase();
       await authApi.register({
-        email: form.email.trim(),
+        email: trimmedEmail,
         password: form.password,
         first_name: form.firstName.trim(),
         last_name: form.lastName.trim(),
         phone: form.phone.trim(),
       });
-      success('ثبت نام با موفقیت انجام شد! در حال انتقال به صفحه ورود…');
-      setTimeout(() => router.push('/login?returnUrl=/profile&registered=1'), 1500);
+      setPendingEmail(trimmedEmail);
+      setOtpDigits(Array(OTP_LENGTH).fill(''));
+      setCooldown(DEFAULT_COOLDOWN);
+      setStep('otp');
+      success('کد تأیید ۶ رقمی به ایمیل شما ارسال شد.');
     } catch (err: unknown) {
       toastError(toFarsiError(err, 'خطا در ثبت نام. لطفاً دوباره تلاش کنید.'));
     } finally {
       setLoading(false);
     }
   };
+
+  const handleOtpChange = (index: number, rawValue: string) => {
+    const digits = toEnglishDigits(rawValue);
+    if (!digits) {
+      setOtpDigits((prev) => {
+        const next = [...prev];
+        next[index] = '';
+        return next;
+      });
+      return;
+    }
+
+    // Handle paste or autofill of multiple digits
+    if (digits.length > 1) {
+      const next = [...otpDigits];
+      for (let i = 0; i < digits.length && index + i < OTP_LENGTH; i++) {
+        next[index + i] = digits[i];
+      }
+      setOtpDigits(next);
+      const nextFocus = Math.min(index + digits.length, OTP_LENGTH - 1);
+      otpInputRefs.current[nextFocus]?.focus();
+      return;
+    }
+
+    setOtpDigits((prev) => {
+      const next = [...prev];
+      next[index] = digits;
+      return next;
+    });
+    if (index < OTP_LENGTH - 1) {
+      otpInputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Backspace') {
+      if (otpDigits[index]) {
+        setOtpDigits((prev) => {
+          const next = [...prev];
+          next[index] = '';
+          return next;
+        });
+      } else if (index > 0) {
+        otpInputRefs.current[index - 1]?.focus();
+        setOtpDigits((prev) => {
+          const next = [...prev];
+          next[index - 1] = '';
+          return next;
+        });
+      }
+      e.preventDefault();
+    } else if (e.key === 'ArrowLeft' && index > 0) {
+      otpInputRefs.current[index - 1]?.focus();
+    } else if (e.key === 'ArrowRight' && index < OTP_LENGTH - 1) {
+      otpInputRefs.current[index + 1]?.focus();
+    }
+  };
+
+  const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    e.preventDefault();
+    const pasted = toEnglishDigits(e.clipboardData.getData('text')).slice(0, OTP_LENGTH);
+    if (!pasted) return;
+    const next = Array(OTP_LENGTH).fill('');
+    for (let i = 0; i < pasted.length; i++) {
+      next[i] = pasted[i];
+    }
+    setOtpDigits(next);
+    const focusIdx = Math.min(pasted.length, OTP_LENGTH - 1);
+    otpInputRefs.current[focusIdx]?.focus();
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = otpDigits.join('');
+    if (code.length !== OTP_LENGTH) {
+      toastError('لطفاً هر ۶ رقم کد تأیید را وارد کنید.');
+      return;
+    }
+
+    setVerifying(true);
+    try {
+      const res = await authApi.verifyOtp(pendingEmail, code);
+      const role = res.role === 0 || res.role === 1 ? res.role : 2;
+      loginWithApi({
+        id: res.id ? String(res.id) : undefined,
+        firstName: res.first_name ?? '',
+        lastName: res.last_name ?? '',
+        phone: res.phone ?? '',
+        email: res.email ?? pendingEmail,
+        role,
+        loggedInAt: new Date().toISOString(),
+      });
+      success('حساب کاربری شما با موفقیت تأیید شد! خوش آمدید.');
+      setStep('done');
+      setTimeout(() => router.push('/profile'), 1200);
+    } catch (err: unknown) {
+      toastError(toFarsiError(err, 'خطا در تأیید کد. لطفاً دوباره تلاش کنید.'));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    if (cooldown > 0 || resending || !pendingEmail) return;
+    setResending(true);
+    try {
+      const res = await authApi.resendOtp(pendingEmail);
+      setOtpDigits(Array(OTP_LENGTH).fill(''));
+      setCooldown(res.cooldown_seconds || DEFAULT_COOLDOWN);
+      success('کد تأیید جدید به ایمیل شما ارسال شد.');
+      otpInputRefs.current[0]?.focus();
+    } catch (err: unknown) {
+      toastError(toFarsiError(err, 'خطا در ارسال مجدد کد. لطفاً کمی صبر کنید.'));
+    } finally {
+      setResending(false);
+    }
+  };
+
+  if (step === 'done') {
+    return (
+      <PageLayout showFooter={false} mobileTitle="تأیید حساب کاربری">
+        <div className="max-w-md mx-auto px-4 py-16 text-center">
+          <SuccessAnimation />
+          <h2 className="text-lg font-bold text-neutral-gray8 mt-4">
+            حساب کاربری شما فعال شد!
+          </h2>
+          <p className="text-sm text-neutral-gray6 mt-1">
+            در حال انتقال به پروفایل…
+          </p>
+        </div>
+      </PageLayout>
+    );
+  }
+
+  if (step === 'otp') {
+    const codeComplete = otpDigits.every((d) => d.length === 1);
+
+    return (
+      <AuthLayout
+        mode="register"
+        title="تأیید ایمیل"
+        subtitle="کد ۶ رقمی ارسال شده به ایمیل خود را وارد کنید"
+      >
+        <div className="mb-5 rounded-xl bg-primary-blue/5 border border-primary-blue/20 px-4 py-3 text-center">
+          <p className="text-xs text-neutral-gray6 mb-1">
+            کد تأیید به آدرس ایمیل زیر ارسال شد:
+          </p>
+          <p dir="ltr" className="text-sm font-bold text-primary-blue break-all">
+            {pendingEmail}
+          </p>
+        </div>
+
+        <form onSubmit={handleVerifyOtp} className="space-y-5">
+          {/* 6-digit OTP inputs */}
+          <div dir="ltr" className="grid grid-cols-6 gap-2 sm:gap-2.5">
+            {otpDigits.map((digit, index) => (
+              <input
+                key={index}
+                ref={(el) => {
+                  otpInputRefs.current[index] = el;
+                }}
+                type="text"
+                inputMode="numeric"
+                autoComplete={index === 0 ? 'one-time-code' : 'off'}
+                maxLength={OTP_LENGTH}
+                value={digit}
+                onChange={(e) => handleOtpChange(index, e.target.value)}
+                onKeyDown={(e) => handleOtpKeyDown(index, e)}
+                onPaste={handleOtpPaste}
+                aria-label={`رقم ${index + 1} کد تأیید`}
+                className="h-12 sm:h-14 w-full text-center text-lg sm:text-xl font-bold rounded-xl border border-neutral-gray3/80 bg-white text-neutral-gray9 focus:border-primary-blue focus:ring-2 focus:ring-primary-blue/20 focus:outline-none transition-all"
+              />
+            ))}
+          </div>
+
+          <button
+            type="submit"
+            disabled={verifying || !codeComplete}
+            className="w-full h-12 rounded-xl bg-primary-blue hover:bg-primary-shade1 disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(29,145,204,0.28)] transition-all"
+          >
+            <span>{verifying ? 'در حال بررسی کد…' : 'تأیید و فعال‌سازی حساب'}</span>
+          </button>
+        </form>
+
+        <div className="mt-5 flex flex-col items-center gap-3 text-xs sm:text-sm">
+          {cooldown > 0 ? (
+            <p className="text-neutral-gray5">
+              ارسال مجدد کد تا{' '}
+              <span dir="ltr" className="font-bold text-neutral-gray7">
+                {formatCountdown(cooldown)}
+              </span>
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={handleResendOtp}
+              disabled={resending}
+              className="text-primary-blue font-bold hover:underline disabled:opacity-60"
+            >
+              {resending ? 'در حال ارسال مجدد…' : 'ارسال مجدد کد تأیید'}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setOtpDigits(Array(OTP_LENGTH).fill(''));
+              setStep('form');
+            }}
+            className="text-neutral-gray5 hover:text-neutral-gray8 transition-colors text-xs"
+          >
+            ویرایش اطلاعات یا تغییر ایمیل
+          </button>
+        </div>
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout
@@ -200,7 +481,7 @@ export default function RegisterPage() {
           className="w-full h-12 rounded-xl bg-primary-blue hover:bg-primary-shade1 disabled:opacity-60 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-[0_8px_20px_rgba(29,145,204,0.28)] transition-all mt-2"
         >
           <UserIcon className="w-4 h-4 shrink-0" />
-          <span>{loading ? 'در حال ثبت نام…' : 'ثبت نام'}</span>
+          <span>{loading ? 'در حال ارسال کد تأیید…' : 'ادامه و دریافت کد تأیید'}</span>
         </button>
       </form>
 
@@ -218,5 +499,13 @@ export default function RegisterPage() {
         </p>
       </div>
     </AuthLayout>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense fallback={null}>
+      <RegisterContent />
+    </Suspense>
   );
 }

@@ -63,6 +63,13 @@ export default function LoginPage() {
       setDone(true);
       setTimeout(() => router.push(returnUrl), 1200);
     } catch (err: unknown) {
+      if (err instanceof Error && /email not verified/i.test(err.message)) {
+        const trimmedEmail = email.trim().toLowerCase();
+        authApi.resendOtp(trimmedEmail).catch(() => {});
+        info("ایمیل شما هنوز تأیید نشده است. کد تأیید به ایمیل شما ارسال شد.");
+        router.push(`/register?verify=1&email=${encodeURIComponent(trimmedEmail)}`);
+        return;
+      }
       toastError(toFarsiError(err, "خطا در ورود. لطفاً دوباره تلاش کنید."));
     } finally {
       setLoading(false);

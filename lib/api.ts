@@ -67,6 +67,8 @@ const AUTH_ENDPOINTS_WITHOUT_RETRY = [
   "/api/v1/users/login",
   "/api/v1/users/google",
   "/api/v1/users/refresh",
+  "/api/v1/users/verify-otp",
+  "/api/v1/users/resend-otp",
 ];
 
 function captureCsrfFromAuthResponse(data: unknown): void {
@@ -127,6 +129,7 @@ export interface AuthUser {
   phone?: string;
   role: 0 | 1 | 2;
   is_active?: boolean;
+  is_email_verified?: boolean;
   is_staff?: boolean;
   is_superuser?: boolean;
   csrf_token?: string;
@@ -134,6 +137,11 @@ export interface AuthUser {
 
 /** POST /api/v1/users/register  →  user object (201) */
 export type RegisterResponse = AuthUser;
+
+export interface OtpSentResponse {
+  detail: string;
+  cooldown_seconds: number;
+}
 
 export const authApi = {
   /** POST /api/v1/users/login  →  sets httpOnly auth cookies, returns the user profile. */
@@ -160,6 +168,20 @@ export const authApi = {
     request<RegisterResponse>("/api/v1/users/register", {
       method: "POST",
       body: JSON.stringify(data),
+    }),
+
+  /** POST /api/v1/users/verify-otp  →  verifies 6-digit email OTP, sets auth cookies, returns profile. */
+  verifyOtp: (email: string, code: string) =>
+    request<AuthUser>("/api/v1/users/verify-otp", {
+      method: "POST",
+      body: JSON.stringify({ email, code }),
+    }),
+
+  /** POST /api/v1/users/resend-otp  →  sends a fresh 6-digit email OTP. */
+  resendOtp: (email: string) =>
+    request<OtpSentResponse>("/api/v1/users/resend-otp", {
+      method: "POST",
+      body: JSON.stringify({ email }),
     }),
 
   /** POST /api/v1/users/refresh — rotates the access/refresh cookies. */
