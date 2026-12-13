@@ -89,7 +89,7 @@ function PaymentSuccessContent() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <Link href="/profile?tab=tickets"><Button fullWidth><TicketIcon /> بلیط‌های من</Button></Link>
+          <Link href="/profile"><Button fullWidth><TicketIcon /> مشاهده پروفایل</Button></Link>
           <Link href="/"><Button fullWidth variant="secondary"><HomeIcon /> صفحه اصلی</Button></Link>
         </div>
       </div>

@@ -6,7 +6,7 @@ import StructuredData from '@/components/seo/StructuredData';
 
 export const metadata: Metadata = constructMetadata({
   title: 'تماس با ما | پشتیبانی آنلاین بیلیتیکو',
-  description: 'ثبت تیکت پشتیبانی و ارتباط مستقیم با تیم پشتیبانی بیلیتیکو برای پیگیری رزرو بلیط هواپیما، قطار و اتوبوس.',
+  description: 'ثبت تیکت پشتیبانی و ارتباط مستقیم با تیم پشتیبانی بیلیتیکو برای پاسخ به سوالات، پیشنهادات و گزارش مشکلات.',
   path: '/contact',
   keywords: ['تماس با بیلیتیکو', 'پشتیبانی بیلیتیکو', 'ثبت تیکت بیلیتیکو'],
 });

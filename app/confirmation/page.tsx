@@ -161,10 +161,10 @@ export default function ConfirmationPage() {
               )}
             </Button>
             
-            <Link href="/profile?tab=trips">
+            <Link href="/profile">
               <Button>
                 <TicketIcon />
-                <span>مشاهده سفرهای من</span>
+                <span>مشاهده پروفایل</span>
               </Button>
             </Link>
             

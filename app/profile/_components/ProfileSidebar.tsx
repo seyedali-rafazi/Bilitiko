@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { Headphones } from 'lucide-react';
-import { MailIcon, PhoneIcon, ShieldIcon, SignOutIcon, SuitcaseIcon, TicketIcon } from '@/components/icons/BilitikoIcons';
+import { MailIcon, PhoneIcon, ShieldIcon, SignOutIcon } from '@/components/icons/BilitikoIcons';
 import { Card, CardContent } from '@/components/ui/shadcn/card';
 import { Button } from '@/components/ui/shadcn/button';
 import { Separator } from '@/components/ui/shadcn/separator';
 import { getUserDisplayName, getUserInitials } from '@/lib/session';
 import type { UserSession } from '@/lib/types';
 
-type ProfileTab = 'account' | 'tickets' | 'trips' | 'support';
+export type ProfileTab = 'account' | 'support';
 
 function SidebarLink({
   href,
@@ -35,12 +35,10 @@ function SidebarLink({
 
 export default function ProfileSidebar({
   user,
-  ticketCount,
   activeTab,
   onLogout,
 }: {
   user: UserSession;
-  ticketCount: number;
   activeTab: ProfileTab;
   onLogout: () => void;
 }) {
@@ -67,21 +65,18 @@ export default function ProfileSidebar({
                 label={user.role === 0 ? 'پنل مدیریت (سوپر ادمین)' : 'پنل مدیریت (ادمین)'}
               />
             )}
-            <SidebarLink href="/profile" icon={<MailIcon />} label="اطلاعات کاربری" active={activeTab === 'account'} />
             <SidebarLink
-              href="/profile?tab=tickets"
-              icon={<TicketIcon />}
-              label={`بلیط‌ها (${ticketCount.toLocaleString('fa-IR')})`}
-              active={activeTab === 'tickets'}
+              href="/profile"
+              icon={<MailIcon />}
+              label="اطلاعات کاربری"
+              active={activeTab === 'account'}
             />
-            <SidebarLink href="/profile?tab=trips" icon={<SuitcaseIcon />} label="سفرهای من" active={activeTab === 'trips'} />
             <SidebarLink
               href="/profile?tab=support"
               icon={<Headphones className="w-4 h-4" />}
               label="تیکت‌های پشتیبانی"
               active={activeTab === 'support'}
             />
-            <SidebarLink href="/insurance" icon={<ShieldIcon />} label="خرید بیمه" />
           </nav>
 
           <Separator className="my-5" />

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import {
   CheckCircle2,
   Clock,
@@ -12,6 +11,7 @@ import {
   RefreshCw,
   Send,
   User as UserIcon,
+  X,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/shadcn/card";
 import { supportApi, type SupportTicket } from "@/lib/api";
@@ -67,6 +67,12 @@ export default function SupportTicketsSection() {
   const [replyText, setReplyText] = useState("");
   const [sending, setSending] = useState(false);
 
+  // Create ticket modal state
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newSubject, setNewSubject] = useState("");
+  const [newMessage, setNewMessage] = useState("");
+  const [creating, setCreating] = useState(false);
+
   const loadTickets = useCallback(async () => {
     setLoading(true);
     try {
@@ -88,6 +94,28 @@ export default function SupportTicketsSection() {
   }, [loadTickets]);
 
   const selectedTicket = tickets.find((t) => t.id === selectedId) ?? null;
+
+  const handleCreateTicket = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSubject.trim() || !newMessage.trim()) return;
+    setCreating(true);
+    try {
+      const created = await supportApi.createTicket({
+        subject: newSubject.trim(),
+        message: newMessage.trim(),
+      });
+      setTickets((prev) => [created, ...prev]);
+      setSelectedId(created.id);
+      setNewSubject("");
+      setNewMessage("");
+      setCreateOpen(false);
+      success(`تیکت شما با شماره ${created.ticket_number} ثبت شد.`);
+    } catch (err: unknown) {
+      toastError(toFarsiError(err, "خطا در ثبت تیکت جدید"));
+    } finally {
+      setCreating(false);
+    }
+  };
 
   const handleSendReply = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,7 +152,7 @@ export default function SupportTicketsSection() {
                 تیکت‌های پشتیبانی من
               </h2>
               <p className="text-xs text-neutral-gray6 mt-0.5">
-                پیگیری وضعیت پیام‌ها و گفتگو با تیم پشتیبانی بیلیتیکو
+                ثبت تیکت جدید و گفتگوی مستقیم با تیم پشتیبانی بیلیتیکو در پنل کاربری
               </p>
             </div>
           </div>
@@ -141,13 +169,14 @@ export default function SupportTicketsSection() {
               />
               <span>بروزرسانی</span>
             </button>
-            <Link
-              href="/contact"
+            <button
+              type="button"
+              onClick={() => setCreateOpen(true)}
               className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary-blue hover:bg-primary-shade1 text-white text-xs font-bold shadow-sm transition-colors"
             >
               <Plus className="w-4 h-4" />
               <span>تیکت جدید</span>
-            </Link>
+            </button>
           </div>
         </CardContent>
       </Card>
@@ -170,17 +199,18 @@ export default function SupportTicketsSection() {
               هنوز تیکتی ثبت نکرده‌اید
             </h3>
             <p className="text-xs text-neutral-gray6 max-w-sm mx-auto leading-relaxed">
-              اگر سوالی درباره رزروها یا حساب کاربری خود دارید، می‌توانید از بخش
-              تماس با ما تیکت جدید ثبت کنید.
+              اگر سوال، پیشنهاد یا مشکلی در سایت دارید، همین‌جا تیکت جدید ثبت
+              کنید تا تیم پشتیبانی پاسخ دهد.
             </p>
             <div className="pt-2">
-              <Link
-                href="/contact"
+              <button
+                type="button"
+                onClick={() => setCreateOpen(true)}
                 className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary-blue hover:bg-primary-shade1 text-white text-xs font-bold transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>ثبت اولین تیکت</span>
-              </Link>
+              </button>
             </div>
           </CardContent>
         </Card>
@@ -330,6 +360,82 @@ export default function SupportTicketsSection() {
                 </div>
               </Card>
             ) : null}
+          </div>
+        </div>
+      )}
+
+      {/* New Ticket Modal */}
+      {createOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] p-4">
+          <div className="bg-white rounded-[24px] border border-[#E3ECF2] shadow-2xl max-w-lg w-full overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-gray2">
+              <div className="flex items-center gap-2">
+                <Headphones className="w-4 h-4 text-primary-blue" />
+                <h3 className="text-base font-bold text-neutral-gray9">
+                  ثبت تیکت جدید
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="p-1.5 rounded-lg text-neutral-gray6 hover:bg-neutral-gray1"
+                aria-label="بستن"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateTicket} className="p-6 space-y-4">
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-neutral-gray8">
+                  موضوع تیکت
+                </label>
+                <input
+                  type="text"
+                  value={newSubject}
+                  onChange={(e) => setNewSubject(e.target.value)}
+                  placeholder="مثلاً گزارش خطا در جستجو، پیشنهاد یا سوال درباره حساب کاربری"
+                  required
+                  minLength={2}
+                  maxLength={200}
+                  className="w-full h-11 px-3.5 rounded-xl border border-neutral-gray3 bg-white text-sm text-neutral-gray9 placeholder:text-neutral-gray5 focus:outline-none focus:border-primary-blue focus:ring-2 focus:ring-primary-blue/15"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-xs font-bold text-neutral-gray8">
+                  توضیحات پیام
+                </label>
+                <textarea
+                  value={newMessage}
+                  onChange={(e) => setNewMessage(e.target.value)}
+                  placeholder="جزئیات درخواست یا سوال خود را بنویسید..."
+                  rows={5}
+                  required
+                  minLength={2}
+                  maxLength={4000}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-neutral-gray3 bg-white text-sm text-neutral-gray9 placeholder:text-neutral-gray5 focus:outline-none focus:border-primary-blue focus:ring-2 focus:ring-primary-blue/15"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen(false)}
+                  className="px-4 py-2 rounded-xl text-xs font-semibold border border-neutral-gray2 bg-white hover:bg-neutral-gray1 text-neutral-gray7"
+                >
+                  انصراف
+                </button>
+                <button
+                  type="submit"
+                  disabled={creating || !newSubject.trim() || !newMessage.trim()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary-blue hover:bg-primary-shade1 text-white disabled:opacity-60"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{creating ? "در حال ثبت..." : "ثبت تیکت"}</span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

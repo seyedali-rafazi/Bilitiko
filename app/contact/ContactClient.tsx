@@ -2,19 +2,19 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, Headphones, MessageSquarePlus, Send } from 'lucide-react';
+import { CheckCircle2, Mail, MessageSquarePlus, Send } from 'lucide-react';
 import PageLayout from '@/components/layout/PageLayout';
 import Hero from '@/components/layout/Hero';
 import Card from '@/components/ui/Card';
 import Input from '@/components/ui/Input';
 import Button from '@/components/ui/Button';
 import { useAuth } from '@/hooks/useAuth';
-import { supportApi, type SupportTicket } from '@/lib/api';
+import { contactApi, type ContactMessage } from '@/lib/api';
 import { useToast } from '@/components/providers/ToastProvider';
 import { toFarsiError } from '@/lib/error-messages';
 
 export default function ContactClient() {
-  const { user, isLoggedIn } = useAuth();
+  const { user } = useAuth();
   const { success, error: toastError } = useToast();
 
   const [form, setForm] = useState({
@@ -24,7 +24,9 @@ export default function ContactClient() {
     message: '',
   });
   const [submitting, setSubmitting] = useState(false);
-  const [createdTicket, setCreatedTicket] = useState<SupportTicket | null>(null);
+  const [createdMessage, setCreatedMessage] = useState<ContactMessage | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!user) return;
@@ -45,15 +47,15 @@ export default function ContactClient() {
 
     setSubmitting(true);
     try {
-      const ticket = await supportApi.createTicket({
+      const saved = await contactApi.createMessage({
         name: form.name.trim(),
         email: form.email.trim(),
         subject: form.subject.trim(),
         message: form.message.trim(),
       });
-      setCreatedTicket(ticket);
+      setCreatedMessage(saved);
       setForm((prev) => ({ ...prev, subject: '', message: '' }));
-      success(`تیکت شما با شماره ${ticket.ticket_number} ثبت شد.`);
+      success(`پیام شما با کد پیگیری ${saved.reference_code} ثبت شد.`);
     } catch (err: unknown) {
       toastError(toFarsiError(err, 'خطا در ارسال پیام. لطفاً دوباره تلاش کنید.'));
     } finally {
@@ -62,15 +64,15 @@ export default function ContactClient() {
   };
 
   return (
-    <PageLayout mobileTitle="تماس و پشتیبانی">
+    <PageLayout mobileTitle="تماس با ما">
       <Hero
-        title="پشتیبانی و ثبت تیکت"
-        subtitle="سوال یا درخواست خود را ثبت کنید تا تیم پشتیبانی بیلیتیکو در کوتاه‌ترین زمان پاسخ دهد"
+        title="تماس با ما و پشتیبانی ایمیلی"
+        subtitle="پیام خود را ارسال کنید تا پاسخ کارشناسان بیلیتیکو به ایمیل شما ارسال شود"
         height="h-[220px]"
       />
 
       <div className="container mx-auto px-4 py-10 max-w-3xl">
-        {createdTicket ? (
+        {createdMessage ? (
           <Card padding="lg" className="text-center space-y-5">
             <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
               <CheckCircle2 className="w-9 h-9" />
@@ -78,41 +80,43 @@ export default function ContactClient() {
 
             <div className="space-y-2">
               <h2 className="text-xl font-bold text-neutral-gray9">
-                تیکت پشتیبانی شما با موفقیت ثبت شد
+                پیام شما با موفقیت ثبت شد
               </h2>
               <p className="text-sm text-neutral-gray6 leading-relaxed">
-                پیام شما دریافت شد و در صف بررسی تیم پشتیبانی قرار گرفت. می‌توانید
-                پاسخ کارشناسان را از بخش تیکت‌های پشتیبانی در پروفایل خود دنبال
-                کنید.
+                پیام شما دریافت شد و در صف بررسی تیم پشتیبانی قرار گرفت. پاسخ
+                کارشناسان به آدرس ایمیل{' '}
+                <strong dir="ltr" className="text-primary-shade1">
+                  {createdMessage.email}
+                </strong>{' '}
+                ارسال خواهد شد.
               </p>
             </div>
 
             <div className="inline-flex flex-col sm:flex-row items-center gap-2 sm:gap-4 px-5 py-3 rounded-2xl bg-primary-tint1 border border-[#C6E4F5]">
-              <span className="text-xs text-neutral-gray7">شماره پیگیری تیکت:</span>
+              <span className="text-xs text-neutral-gray7">کد پیگیری پیام:</span>
               <span
                 dir="ltr"
                 className="font-mono text-base font-extrabold text-primary-shade1"
               >
-                {createdTicket.ticket_number}
+                {createdMessage.reference_code}
               </span>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link
-                href={isLoggedIn ? '/profile?tab=support' : '/login?returnUrl=/profile?tab=support'}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-blue hover:bg-primary-shade1 text-white text-sm font-bold shadow-[0_4px_14px_rgba(29,145,204,0.28)] transition-colors"
-              >
-                <Headphones className="w-4 h-4" />
-                <span>مشاهده تیکت‌های من</span>
-              </Link>
               <button
                 type="button"
-                onClick={() => setCreatedTicket(null)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-neutral-gray3 bg-white hover:bg-neutral-gray1 text-neutral-gray8 text-sm font-semibold transition-colors"
+                onClick={() => setCreatedMessage(null)}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-blue hover:bg-primary-shade1 text-white text-sm font-bold shadow-[0_4px_14px_rgba(29,145,204,0.28)] transition-colors"
               >
                 <MessageSquarePlus className="w-4 h-4" />
-                <span>ثبت تیکت جدید</span>
+                <span>ارسال پیام جدید</span>
               </button>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-neutral-gray3 bg-white hover:bg-neutral-gray1 text-neutral-gray8 text-sm font-semibold transition-colors"
+              >
+                <span>بازگشت به صفحه اصلی</span>
+              </Link>
             </div>
           </Card>
         ) : (
@@ -120,26 +124,17 @@ export default function ContactClient() {
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-neutral-gray2">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-2xl bg-primary-tint1 text-primary-blue flex items-center justify-center shrink-0">
-                  <Headphones className="w-5 h-5" />
+                  <Mail className="w-5 h-5" />
                 </div>
                 <div>
                   <h2 className="text-lg font-bold text-neutral-gray9">
-                    ارسال تیکت پشتیبانی
+                    ارسال پیام به پشتیبانی
                   </h2>
                   <p className="text-xs text-neutral-gray6 mt-0.5">
-                    پاسخ تیم پشتیبانی در پنل کاربری شما نمایش داده می‌شود
+                    پاسخ تیم پشتیبانی به ایمیل شما ارسال خواهد شد
                   </p>
                 </div>
               </div>
-
-              {isLoggedIn && (
-                <Link
-                  href="/profile?tab=support"
-                  className="text-xs font-bold text-primary-blue hover:text-primary-shade1 hover:underline"
-                >
-                  مشاهده تیکت‌های قبلی من
-                </Link>
-              )}
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -162,10 +157,10 @@ export default function ContactClient() {
               </div>
 
               <Input
-                label="موضوع تیکت"
+                label="موضوع پیام"
                 value={form.subject}
                 onChange={(e) => setForm({ ...form, subject: e.target.value })}
-                placeholder="مثلاً پیگیری رزرو، تغییر تاریخ پرواز یا مشکل پرداخت"
+                placeholder="مثلاً گزارش خطا در جستجو، پیشنهاد، همکاری یا سوال درباره حساب کاربری"
                 required
               />
 
@@ -176,7 +171,7 @@ export default function ContactClient() {
                 <textarea
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
-                  placeholder="جزئیات درخواست یا مشکل خود را بنویسید..."
+                  placeholder="جزئیات درخواست یا سوال خود را بنویسید..."
                   className="w-full px-4 py-3 border border-neutral-gray3 rounded-xl text-sm text-neutral-gray9 placeholder:text-neutral-gray5 focus:outline-none focus:border-primary-blue focus:ring-2 focus:ring-primary-blue/15 min-h-[150px] transition-all"
                   required
                 />
@@ -185,7 +180,7 @@ export default function ContactClient() {
               <Button type="submit" fullWidth disabled={submitting}>
                 <span className="inline-flex items-center justify-center gap-2">
                   <Send className="w-4 h-4" />
-                  <span>{submitting ? 'در حال ثبت تیکت...' : 'ثبت و ارسال تیکت'}</span>
+                  <span>{submitting ? 'در حال ارسال پیام...' : 'ارسال پیام'}</span>
                 </span>
               </Button>
             </form>

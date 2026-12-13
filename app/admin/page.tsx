@@ -9,6 +9,7 @@ import {
   ChevronRight,
   LayoutDashboard,
   LogOut,
+  Mail,
   Menu,
   MessageSquare,
   ShieldAlert,
@@ -29,9 +30,10 @@ import AdminUsersView from "./_components/AdminUsersView";
 import AdminManagersView from "./_components/AdminManagersView";
 import AdminBookingsView from "./_components/AdminBookingsView";
 import AdminSupportView from "./_components/AdminSupportView";
+import AdminContactMessagesView from "./_components/AdminContactMessagesView";
 import { getRoleMeta } from "./_components/AdminHelpers";
 
-type AdminTab = "overview" | "users" | "admins" | "bookings" | "support";
+type AdminTab = "overview" | "users" | "admins" | "bookings" | "support" | "contact";
 
 const NAV_ITEMS: {
   id: AdminTab;
@@ -43,6 +45,7 @@ const NAV_ITEMS: {
   { id: "admins", label: "مدیریت مدیران", icon: ShieldCheck },
   { id: "bookings", label: "نظارت بر رزروها", icon: Ticket },
   { id: "support", label: "تیکت‌های پشتیبانی", icon: MessageSquare },
+  { id: "contact", label: "پشتیبانی ایمیلی", icon: Mail },
 ];
 
 export default function AdminPortalPage() {
@@ -320,6 +323,8 @@ export default function AdminPortalPage() {
           {activeTab === "bookings" && <AdminBookingsView />}
 
           {activeTab === "support" && <AdminSupportView />}
+
+          {activeTab === "contact" && <AdminContactMessagesView />}
         </main>
       </div>
     </div>
