@@ -49,11 +49,14 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const res = await authApi.login(email.trim(), password);
+      const role = res.role === 0 || res.role === 1 ? res.role : 2;
       loginWithApi({
+        id: res.id ? String(res.id) : undefined,
         firstName: res.first_name ?? "",
         lastName: res.last_name ?? "",
         phone: res.phone ?? "",
         email: res.email ?? email.trim(),
+        role,
         loggedInAt: new Date().toISOString(),
       });
       success("خوش آمدید! ورود با موفقیت انجام شد.");

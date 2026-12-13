@@ -10,6 +10,7 @@ import {
   HotelIcon,
   HeadsetIcon,
   QuestionCircleIcon,
+  ShieldIcon,
   type BilitikoIcon,
 } from '@/components/icons/BilitikoIcons';
 import clsx from 'clsx';
@@ -29,7 +30,7 @@ const NAV_ICONS: Record<string, BilitikoIcon> = {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { ready, isLoggedIn, user } = useAuth();
+  const { ready, isLoggedIn, isAdmin, user } = useAuth();
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/' || pathname.startsWith('/flights');
@@ -108,6 +109,19 @@ export default function Navbar() {
                 )}
               />
             </Link>
+
+            {ready && isLoggedIn && isAdmin && (
+              <Link href="/admin">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-9 lg:h-10 px-3 rounded-xl gap-1.5 text-xs lg:text-sm border-[#B68D4C]/40 text-[#8F6A2E] bg-[#FDF9F0] hover:bg-[#F7EFE0]"
+                >
+                  <ShieldIcon className="w-4 h-4" />
+                  <span className="hidden sm:inline">پنل مدیریت</span>
+                </Button>
+              </Link>
+            )}
 
             {ready && isLoggedIn ? (
               <Link href="/profile">

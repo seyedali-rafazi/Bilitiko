@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 import { CloseIcon, PhoneIcon, SignOutIcon } from '@/components/icons/BilitikoIcons';
 import Logo from '@/components/shared/Logo';
 import { MOBILE_MENU_LOGGED_OUT, MOBILE_MENU_LOGGED_IN } from '@/lib/mobile-nav';
+import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 
 const OPEN_MS = 520;
@@ -19,6 +20,7 @@ interface MobileMenuProps {
 
 export default function MobileMenu({ open, onClose, isLoggedIn = false }: MobileMenuProps) {
   const pathname = usePathname();
+  const { isAdmin } = useAuth();
   const links = isLoggedIn ? MOBILE_MENU_LOGGED_IN : MOBILE_MENU_LOGGED_OUT;
   const [mounted, setMounted] = useState(open);
   const [visible, setVisible] = useState(false);
@@ -72,6 +74,20 @@ export default function MobileMenu({ open, onClose, isLoggedIn = false }: Mobile
         </div>
 
         <nav className="p-4 space-y-1 flex-1 overflow-y-auto">
+          {isLoggedIn && isAdmin && (
+            <Link
+              href="/admin"
+              onClick={onClose}
+              className={cn(
+                'block px-4 py-3 rounded-lg text-base font-bold transition-colors',
+                pathname.startsWith('/admin')
+                  ? 'bg-[#F7EFE0] text-[#8F6A2E]'
+                  : 'bg-[#FDF9F0] text-[#8F6A2E] hover:bg-[#F7EFE0]'
+              )}
+            >
+              پنل مدیریت
+            </Link>
+          )}
           {links.map((link) => (
             <Link
               key={link.href}

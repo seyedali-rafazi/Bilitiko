@@ -46,11 +46,14 @@ function GoogleCallbackContent() {
     (async () => {
       try {
         const res = await authApi.googleLogin(code, getGoogleRedirectUri());
+        const role = res.role === 0 || res.role === 1 ? res.role : 2;
         loginWithApi({
+          id: res.id ? String(res.id) : undefined,
           firstName: res.first_name ?? '',
           lastName: res.last_name ?? '',
           phone: res.phone ?? '',
           email: res.email ?? '',
+          role,
           loggedInAt: new Date().toISOString(),
         });
         success('خوش آمدید! ورود با گوگل با موفقیت انجام شد.');

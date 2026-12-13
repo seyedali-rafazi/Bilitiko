@@ -99,11 +99,21 @@ export interface PopularFlight {
   image: string;
 }
 
+export type UserRole = 0 | 1 | 2;
+
+export const USER_ROLES = {
+  SUPER_ADMIN: 0 as UserRole,
+  ADMIN: 1 as UserRole,
+  USER: 2 as UserRole,
+} as const;
+
 export interface UserSession {
+  id?: string;
   firstName: string;
   lastName: string;
   phone: string;
   email: string;
+  role: UserRole;
   loggedInAt: string;
 }
 

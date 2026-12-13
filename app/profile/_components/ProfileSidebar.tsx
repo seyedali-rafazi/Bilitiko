@@ -59,6 +59,13 @@ export default function ProfileSidebar({
           <Separator className="my-5" />
 
           <nav className="space-y-1 text-right">
+            {(user.role === 0 || user.role === 1) && (
+              <SidebarLink
+                href="/admin"
+                icon={<ShieldIcon />}
+                label={user.role === 0 ? 'پنل مدیریت (سوپر ادمین)' : 'پنل مدیریت (ادمین)'}
+              />
+            )}
             <SidebarLink href="/profile" icon={<MailIcon />} label="اطلاعات کاربری" active={activeTab === 'account'} />
             <SidebarLink
               href="/profile?tab=tickets"

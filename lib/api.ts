@@ -120,11 +120,15 @@ async function request<T>(
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 
 export interface AuthUser {
-  id: number;
+  id: string;
   email: string;
   first_name: string;
   last_name: string;
   phone?: string;
+  role: 0 | 1 | 2;
+  is_active?: boolean;
+  is_staff?: boolean;
+  is_superuser?: boolean;
   csrf_token?: string;
 }
 
@@ -516,4 +520,144 @@ export const bookingsApi = {
     request<ApiBookingResponse>(`/api/v1/bookings/${bookingId}/cancel`, {
       method: "PUT",
     }),
+};
+
+// ─── Admin Panel ──────────────────────────────────────────────────────────────
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  phone?: string | null;
+  first_name: string;
+  last_name: string;
+  role: 0 | 1 | 2;
+  is_active: boolean;
+  auth_provider: string;
+  date_joined: string | null;
+  last_login: string | null;
+  bookings_count: number;
+  total_spent: number;
+}
+
+export interface AdminBooking {
+  id: string;
+  user_id?: string | null;
+  user_name?: string | null;
+  user_email?: string | null;
+  booking_type: "flight" | "bus" | "train" | string;
+  tracking_code: string;
+  contact_email: string;
+  contact_phone: string;
+  passengers_count: number;
+  total_price: number;
+  status: "pending" | "confirmed" | "cancelled" | string;
+  seat_numbers: string[];
+  created_at: string | null;
+}
+
+export interface AdminStatsResponse {
+  total_users: number;
+  active_users: number;
+  inactive_users: number;
+  super_admins_count: number;
+  admins_count: number;
+  regular_users_count: number;
+  total_bookings: number;
+  confirmed_bookings: number;
+  pending_bookings: number;
+  cancelled_bookings: number;
+  total_revenue: number;
+  today_revenue: number;
+  month_revenue: number;
+  bookings_by_type: {
+    flight: number;
+    bus: number;
+    train: number;
+  };
+  recent_users: AdminUser[];
+  recent_bookings: AdminBooking[];
+}
+
+export interface AdminUsersListResponse {
+  total: number;
+  skip: number;
+  limit: number;
+  results: AdminUser[];
+}
+
+export interface AdminBookingsListResponse {
+  total: number;
+  skip: number;
+  limit: number;
+  results: AdminBooking[];
+}
+
+export interface AdminUserDetailResponse {
+  user: AdminUser;
+  bookings: AdminBooking[];
+}
+
+export const adminPanelApi = {
+  getStats: () => request<AdminStatsResponse>("/api/v1/admin/panel/stats"),
+
+  getUsers: (params?: {
+    search?: string;
+    role?: 0 | 1 | 2 | null;
+    is_active?: boolean | null;
+    skip?: number;
+    limit?: number;
+  }) => {
+    const qs = new URLSearchParams();
+    if (params?.search) qs.set("search", params.search);
+    if (params?.role !== undefined && params?.role !== null)
+      qs.set("role", String(params.role));
+    if (params?.is_active !== undefined && params?.is_active !== null)
+      qs.set("is_active", String(params.is_active));
+    if (params?.skip !== undefined) qs.set("skip", String(params.skip));
+    if (params?.limit !== undefined) qs.set("limit", String(params.limit));
+    const query = qs.toString();
+    return request<AdminUsersListResponse>(
+      `/api/v1/admin/panel/users${query ? `?${query}` : ""}`,
+    );
+  },
+
+  getUserDetail: (userId: string) =>
+    request<AdminUserDetailResponse>(`/api/v1/admin/panel/users/${userId}`),
+
+  updateUserRole: (userId: string, role: 1 | 2) =>
+    request<{ success: boolean; user: AdminUser }>(
+      `/api/v1/admin/panel/users/${userId}/role`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ role }),
+      },
+    ),
+
+  updateUserStatus: (userId: string, is_active: boolean) =>
+    request<{ success: boolean; user: AdminUser }>(
+      `/api/v1/admin/panel/users/${userId}/status`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ is_active }),
+      },
+    ),
+
+  getBookings: (params?: {
+    search?: string;
+    status?: string;
+    booking_type?: string;
+    skip?: number;
+    limit?: number;
+  }) => {
+    const qs = new URLSearchParams();
+    if (params?.search) qs.set("search", params.search);
+    if (params?.status) qs.set("status", params.status);
+    if (params?.booking_type) qs.set("booking_type", params.booking_type);
+    if (params?.skip !== undefined) qs.set("skip", String(params.skip));
+    if (params?.limit !== undefined) qs.set("limit", String(params.limit));
+    const query = qs.toString();
+    return request<AdminBookingsListResponse>(
+      `/api/v1/admin/panel/bookings${query ? `?${query}` : ""}`,
+    );
+  },
 };

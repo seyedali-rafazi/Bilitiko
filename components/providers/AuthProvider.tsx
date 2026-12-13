@@ -20,6 +20,8 @@ interface AuthContextValue {
   user: UserSession | null;
   ready: boolean;
   isLoggedIn: boolean;
+  isAdmin: boolean;
+  isSuperAdmin: boolean;
   refresh: () => Promise<void>;
   login: (session: UserSession) => void;
   loginWithApi: (session: UserSession) => void;
@@ -29,12 +31,19 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function normalizeRole(role?: number): 0 | 1 | 2 {
+  if (role === 0 || role === 1 || role === 2) return role;
+  return 2;
+}
+
 function toSession(user: AuthUser): UserSession {
   return {
+    id: user.id ? String(user.id) : undefined,
     firstName: user.first_name ?? "",
     lastName: user.last_name ?? "",
     phone: user.phone ?? "",
     email: user.email,
+    role: normalizeRole(user.role),
     loggedInAt: new Date().toISOString(),
   };
 }
@@ -127,6 +136,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       ready,
       isLoggedIn: !!user,
+      isAdmin: user?.role === 0 || user?.role === 1,
+      isSuperAdmin: user?.role === 0,
       refresh,
       login,
       loginWithApi,
