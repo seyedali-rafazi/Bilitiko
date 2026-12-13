@@ -8,13 +8,7 @@ import Button from "@/components/ui/Button";
 import PersianDatePicker from "@/components/ui/PersianDatePicker";
 import AirportSelect from "@/components/ui/AirportSelect";
 import { HOTEL_CITIES } from "@/lib/constants";
-import { getDefaultDepartureDate } from "@/lib/search-utils";
 import { toPersianNum } from "@/lib/utils";
-
-function getTomorrowIso(): string {
-  const d = new Date(Date.now() + 86400000);
-  return d.toISOString().split("T")[0];
-}
 
 const stayTabs = [
   {
@@ -39,8 +33,8 @@ export default function HotelSearchBox({
   const router = useRouter();
   const [stayType, setStayType] = useState<"all" | "villa">("all");
   const [city, setCity] = useState("mashhad");
-  const [checkIn, setCheckIn] = useState(getDefaultDepartureDate());
-  const [checkOut, setCheckOut] = useState(getTomorrowIso());
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
   const [guests, setGuests] = useState(2);
   const [error, setError] = useState<string | undefined>();
 
@@ -52,11 +46,11 @@ export default function HotelSearchBox({
     }
     const qs = new URLSearchParams({
       city,
-      checkIn,
-      checkOut,
       guests: String(guests),
       stayType,
     });
+    if (checkIn) qs.set("checkIn", checkIn);
+    if (checkOut) qs.set("checkOut", checkOut);
     router.push(`/hotel/results?${qs.toString()}`);
   };
 

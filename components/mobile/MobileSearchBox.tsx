@@ -11,7 +11,7 @@ import {
   FLIGHT_TYPE_OPTIONS,
 } from '@/lib/constants';
 import { useFlightSearch } from '@/hooks/useFlightSearch';
-import type { SearchData, TripType } from '@/lib/types';
+import type { TripType } from '@/lib/types';
 
 const tripTypes: { id: TripType; label: string }[] = [
   { id: 'oneway', label: 'رفت' },
@@ -25,7 +25,7 @@ interface MobileSearchBoxProps {
 export default function MobileSearchBox({
   onFlightTypeChange,
 }: MobileSearchBoxProps = {}) {
-  const [tripType, setTripType] = useState<TripType>('roundtrip');
+  const [tripType, setTripType] = useState<TripType>('oneway');
   const [flightType, setFlightType] = useState<string>('system');
   const { searchData, errors, swapCities, updateField, submitSearch } = useFlightSearch();
 
@@ -56,7 +56,10 @@ export default function MobileSearchBox({
             <button
               key={t.id}
               type="button"
-              onClick={() => setTripType(t.id)}
+              onClick={() => {
+                setTripType(t.id);
+                if (t.id === 'oneway') updateField('returnDate', '');
+              }}
               className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium ${
                 tripType === t.id
                   ? 'bg-primary-blue text-white'
@@ -126,6 +129,7 @@ export default function MobileSearchBox({
                 onChange={(value) => updateField('departureDate', value)}
                 placeholder="تاریخ رفت"
                 required
+                disablePastDates
               />
               {errors.departureDate && <p className="text-xs text-status-error mt-1">{errors.departureDate}</p>}
             </div>
@@ -140,20 +144,11 @@ export default function MobileSearchBox({
             <select
               value={searchData.passengers}
               onChange={(e) => updateField('passengers', parseInt(e.target.value))}
-              className="h-12 px-3 border border-neutral-gray3 rounded-lg text-sm input-focus"
+              className="col-span-2 h-12 px-3 border border-neutral-gray3 rounded-lg text-sm input-focus"
             >
               {[1, 2, 3, 4, 5, 6].map((n) => (
                 <option key={n} value={n}>{n} مسافر</option>
               ))}
-            </select>
-            <select
-              value={searchData.flightClass}
-              onChange={(e) => updateField('flightClass', e.target.value as SearchData['flightClass'])}
-              className="h-12 px-3 border border-neutral-gray3 rounded-lg text-sm input-focus"
-            >
-              <option value="economy">اقتصادی</option>
-              <option value="business">بیزینس</option>
-              <option value="first">فرست</option>
             </select>
           </div>
 

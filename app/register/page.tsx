@@ -216,9 +216,10 @@ function RegisterContent() {
         role,
         loggedInAt: new Date().toISOString(),
       });
+      const targetUrl = role === 0 || role === 1 ? '/admin' : '/';
       success('حساب کاربری شما با موفقیت تأیید شد! خوش آمدید.');
       setStep('done');
-      setTimeout(() => router.push('/profile'), 1200);
+      setTimeout(() => router.push(targetUrl), 1200);
     } catch (err: unknown) {
       toastError(toFarsiError(err, 'خطا در تأیید کد. لطفاً دوباره تلاش کنید.'));
     } finally {
@@ -251,7 +252,7 @@ function RegisterContent() {
             حساب کاربری شما فعال شد!
           </h2>
           <p className="text-sm text-neutral-gray6 mt-1">
-            در حال انتقال به پروفایل…
+            در حال انتقال به صفحه اصلی…
           </p>
         </div>
       </PageLayout>
@@ -485,7 +486,7 @@ function RegisterContent() {
         </button>
       </form>
 
-      <GoogleAuthButton label="ادامه با گوگل" returnUrl="/profile" />
+      <GoogleAuthButton label="ادامه با گوگل" />
 
       <div className="mt-5 pt-4 border-t border-neutral-gray2 text-center">
         <p className="text-xs sm:text-sm text-neutral-gray6">

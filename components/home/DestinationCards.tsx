@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { ArrowLeftIcon } from "@/components/icons/BilitikoIcons";
 import { DESTINATIONS as FALLBACK_DESTINATIONS } from "@/lib/constants";
-import { buildFlightSearchUrl } from "@/lib/search-utils";
+import { buildFlightSearchUrl, getDefaultDepartureDate } from "@/lib/search-utils";
 import { usePopularDestinations } from "@/hooks/queries";
 
 interface DestinationItem {
@@ -35,7 +35,7 @@ export default function DestinationCards() {
         }));
 
   const openDestination = (destinationCode: string) => {
-    const today = new Date().toISOString().split("T")[0];
+    const today = getDefaultDepartureDate();
     router.push(
       buildFlightSearchUrl({
         origin: "THR",

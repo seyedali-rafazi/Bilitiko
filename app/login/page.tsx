@@ -9,7 +9,7 @@ import PageLayout from "@/components/layout/PageLayout";
 import SuccessAnimation from "@/components/ui/SuccessAnimation";
 import { MailIcon, LockIcon } from "@/components/icons/BilitikoIcons";
 import { useAuth } from "@/hooks/useAuth";
-import { isLoggedIn } from "@/lib/session";
+import { getUser } from "@/lib/session";
 import { authApi } from "@/lib/api";
 import { useToast } from "@/components/providers/ToastProvider";
 import { toFarsiError } from "@/lib/error-messages";
@@ -27,15 +27,19 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(true);
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [redirectTarget, setRedirectTarget] = useState("/");
 
-  const returnUrl = sanitizeReturnUrl(
-    searchParams.get("returnUrl"),
-    "/profile",
-  );
+  const rawReturnUrl = searchParams.get("returnUrl");
+  const safeExplicitReturnUrl = rawReturnUrl
+    ? sanitizeReturnUrl(rawReturnUrl, "/")
+    : "";
 
   useEffect(() => {
-    if (isLoggedIn()) router.replace(returnUrl);
-  }, [router, returnUrl]);
+    const cachedUser = getUser();
+    if (!cachedUser) return;
+    const isAdminUser = cachedUser.role === 0 || cachedUser.role === 1;
+    router.replace(isAdminUser ? "/admin" : safeExplicitReturnUrl || "/");
+  }, [router, safeExplicitReturnUrl]);
 
   // Show a welcome-back toast after successful registration redirect
   useEffect(() => {
@@ -59,9 +63,12 @@ export default function LoginPage() {
         role,
         loggedInAt: new Date().toISOString(),
       });
+      const isAdminUser = role === 0 || role === 1;
+      const targetUrl = isAdminUser ? "/admin" : safeExplicitReturnUrl || "/";
+      setRedirectTarget(targetUrl);
       success("خوش آمدید! ورود با موفقیت انجام شد.");
       setDone(true);
-      setTimeout(() => router.push(returnUrl), 1200);
+      setTimeout(() => router.push(targetUrl), 1200);
     } catch (err: unknown) {
       if (err instanceof Error && /email not verified/i.test(err.message)) {
         const trimmedEmail = email.trim().toLowerCase();
@@ -85,7 +92,9 @@ export default function LoginPage() {
             ورود موفق!
           </h2>
           <p className="text-sm text-neutral-gray6 mt-1">
-            در حال انتقال به پروفایل…
+            {redirectTarget === "/admin"
+              ? "در حال انتقال به پنل مدیریت…"
+              : "در حال انتقال به صفحه اصلی…"}
           </p>
         </div>
       </PageLayout>
@@ -190,7 +199,7 @@ export default function LoginPage() {
         </button>
       </form>
 
-      <GoogleAuthButton label="ادامه با گوگل" returnUrl={returnUrl} />
+      <GoogleAuthButton label="ادامه با گوگل" returnUrl={safeExplicitReturnUrl} />
 
       <div className="mt-5 pt-4 border-t border-neutral-gray2 text-center">
         <p className="text-xs sm:text-sm text-neutral-gray6">

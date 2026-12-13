@@ -795,3 +795,25 @@
 .airport-scrollbar::-webkit-scrollbar-thumb:hover {
     background: #424b57;
 }
+
+.filter-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+}
+
+.filter-scrollbar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.filter-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.filter-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 9999px;
+}
+
+.filter-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}

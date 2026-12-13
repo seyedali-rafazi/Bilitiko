@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CloseIcon, PhoneIcon, SignOutIcon } from '@/components/icons/BilitikoIcons';
+import { CloseIcon, SignOutIcon } from '@/components/icons/BilitikoIcons';
 import Logo from '@/components/shared/Logo';
 import { MOBILE_MENU_LOGGED_OUT, MOBILE_MENU_LOGGED_IN } from '@/lib/mobile-nav';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
 
-const OPEN_MS = 520;
-const CLOSE_MS = 320;
+const OPEN_MS = 340;
+const CLOSE_MS = 280;
 
 interface MobileMenuProps {
   open: boolean;
@@ -22,21 +22,6 @@ export default function MobileMenu({ open, onClose, isLoggedIn = false }: Mobile
   const pathname = usePathname();
   const { isAdmin } = useAuth();
   const links = isLoggedIn ? MOBILE_MENU_LOGGED_IN : MOBILE_MENU_LOGGED_OUT;
-  const [mounted, setMounted] = useState(open);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      setMounted(true);
-      setVisible(false);
-      const timer = window.setTimeout(() => setVisible(true), 16);
-      return () => window.clearTimeout(timer);
-    }
-
-    setVisible(false);
-    const timer = window.setTimeout(() => setMounted(false), CLOSE_MS);
-    return () => window.clearTimeout(timer);
-  }, [open]);
 
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
@@ -45,25 +30,45 @@ export default function MobileMenu({ open, onClose, isLoggedIn = false }: Mobile
     };
   }, [open]);
 
-  if (!mounted) return null;
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
 
   return (
-    <div className="fixed inset-0 z-[90] lg:hidden" aria-hidden={!visible}>
+    <div
+      className={cn(
+        'fixed inset-0 z-[90] lg:hidden transition-[visibility]',
+        open ? 'visible pointer-events-auto' : 'invisible pointer-events-none'
+      )}
+      style={{
+        transitionDelay: open ? '0ms' : `${CLOSE_MS}ms`,
+      }}
+      aria-hidden={!open}
+    >
       <div
         className={cn(
-          'absolute inset-0 bg-black/40 transition-opacity ease-out',
-          visible ? 'opacity-100 duration-500' : 'opacity-0 duration-300'
+          'absolute inset-0 bg-black/40 transition-opacity ease-out will-change-[opacity]',
+          open ? 'opacity-100' : 'opacity-0'
         )}
-        style={{ transitionDuration: visible ? `${OPEN_MS}ms` : `${CLOSE_MS}ms` }}
+        style={{
+          transitionDuration: open ? `${OPEN_MS}ms` : `${CLOSE_MS}ms`,
+        }}
         onClick={onClose}
       />
       <div
         className={cn(
-          'absolute top-0 right-0 h-full w-[280px] max-w-[85vw] bg-white shadow-xl flex flex-col',
-          visible ? 'translate-x-0' : 'translate-x-full'
+          'absolute top-0 right-0 h-full w-[280px] max-w-[85vw] bg-white shadow-xl flex flex-col will-change-transform',
+          open ? 'translate-x-0' : 'translate-x-full'
         )}
         style={{
-          transition: `transform ${visible ? OPEN_MS : CLOSE_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+          transition: `transform ${open ? OPEN_MS : CLOSE_MS}ms ${
+            open ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'cubic-bezier(0.4, 0, 0.2, 1)'
+          }`,
         }}
       >
         <div className="flex items-center justify-between p-4 border-b border-neutral-gray2 shrink-0">
@@ -118,12 +123,6 @@ export default function MobileMenu({ open, onClose, isLoggedIn = false }: Mobile
           </div>
         )}
 
-        <div className="p-4 border-t border-neutral-gray2 bg-white shrink-0">
-          <a href="tel:0214045" className="flex items-center gap-2 text-primary-blue">
-            <PhoneIcon className="w-4 h-4" />
-            <span className="text-sm font-semibold">پشتیبانی 021-4045</span>
-          </a>
-        </div>
       </div>
     </div>
   );

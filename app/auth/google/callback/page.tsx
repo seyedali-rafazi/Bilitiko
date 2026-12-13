@@ -41,12 +41,16 @@ function GoogleCallbackContent() {
       return;
     }
 
-    const safeReturnUrl = sanitizeReturnUrl(returnUrl, '/profile');
-
     (async () => {
       try {
         const res = await authApi.googleLogin(code, getGoogleRedirectUri());
         const role = res.role === 0 || res.role === 1 ? res.role : 2;
+        const isAdminUser = role === 0 || role === 1;
+        const targetUrl = isAdminUser
+          ? '/admin'
+          : returnUrl
+            ? sanitizeReturnUrl(returnUrl, '/')
+            : '/';
         loginWithApi({
           id: res.id ? String(res.id) : undefined,
           firstName: res.first_name ?? '',
@@ -57,7 +61,7 @@ function GoogleCallbackContent() {
           loggedInAt: new Date().toISOString(),
         });
         success('خوش آمدید! ورود با گوگل با موفقیت انجام شد.');
-        router.replace(safeReturnUrl);
+        router.replace(targetUrl);
       } catch (err: unknown) {
         toastError(toFarsiError(err, 'خطا در ورود با گوگل. لطفاً دوباره تلاش کنید.'));
         router.replace('/login');

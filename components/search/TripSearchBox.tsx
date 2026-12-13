@@ -17,7 +17,6 @@ import { BUS_CITIES, TRAIN_CITIES } from "@/lib/constants";
 import {
   addSearchHistory,
   buildTripSearchUrl,
-  getDefaultDepartureDate,
   validateFlightSearch,
   type FlightSearchErrors,
 } from "@/lib/search-utils";
@@ -65,13 +64,13 @@ export default function TripSearchBox({
 
   const tripTabs = [
     {
-      id: "roundtrip",
-      label: "رفت و برگشت",
+      id: "oneway",
+      label: "رفت",
       icon: <Icon className="w-4 h-4" />,
     },
     {
-      id: "oneway",
-      label: "رفت",
+      id: "roundtrip",
+      label: "رفت و برگشت",
       icon: <Icon className="w-4 h-4" />,
     },
   ];
@@ -81,7 +80,7 @@ export default function TripSearchBox({
   const [searchData, setSearchData] = useState<SearchData>({
     origin: "",
     destination: "",
-    departureDate: getDefaultDepartureDate(),
+    departureDate: "",
     returnDate: "",
     passengers: 1,
     flightClass: "economy",

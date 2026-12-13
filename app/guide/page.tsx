@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageLayout from '@/components/layout/PageLayout';
 import Hero from '@/components/layout/Hero';
+import { BANNER_IMAGES } from '@/lib/constants';
 import { constructMetadata } from '@/lib/seo/metadata';
 import { getBreadcrumbSchema } from '@/lib/seo/structured-data';
 import StructuredData from '@/components/seo/StructuredData';
@@ -11,6 +12,7 @@ export const metadata: Metadata = constructMetadata({
   description:
     'بیلیتیکو به‌صورت هم‌زمان چندین سایت معتبر فروش بلیط هواپیما، قطار، اتوبوس و رزرو هتل را جستجو می‌کند و بهترین آفرها و کمترین قیمت‌ها را یکجا به شما نشان می‌دهد.',
   path: '/guide',
+  image: BANNER_IMAGES.guide,
   keywords: [
     'راهنمای بیلیتیکو',
     'مقایسه قیمت بلیط',
@@ -75,12 +77,14 @@ export default function GuidePage() {
   ]);
 
   return (
-    <PageLayout>
+    <PageLayout mobileTitle="راهنمای استفاده">
       <StructuredData data={breadcrumbs} />
       <Hero
         title="راهنمای استفاده از بیلیتیکو"
         subtitle="چطور بهترین آفرهای سفر را از میان چند سایت معتبر پیدا می‌کنیم"
-        height="h-[220px]"
+        backgroundImage={BANNER_IMAGES.guide}
+        height="h-[190px] lg:h-[310px]"
+        variant="illustrated"
       />
 
       <div className="container mx-auto px-4 py-10 lg:py-14 max-w-[1224px] space-y-10 lg:space-y-12">

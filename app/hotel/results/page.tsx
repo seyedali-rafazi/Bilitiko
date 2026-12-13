@@ -254,7 +254,7 @@ function HotelResultsContent() {
         <div className="flex flex-col lg:flex-row gap-6">
           {/* Sidebar Filters */}
           <aside className="lg:w-72 shrink-0">
-            <div className="bg-white border border-neutral-gray2 rounded-xl p-5 space-y-6 lg:sticky lg:top-28">
+            <div className="bg-white border border-neutral-gray2 rounded-xl p-5 space-y-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain filter-scrollbar">
               <div className="flex items-center justify-between pb-3 border-b border-neutral-gray2">
                 <div className="flex items-center gap-2 font-bold text-neutral-gray8 text-sm">
                   <SlidersHorizontal className="w-4 h-4 text-primary-blue" />

@@ -235,17 +235,36 @@ export default function AdminPortalPage() {
       </aside>
 
       {/* Mobile Drawer */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/35 backdrop-blur-[1px]"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <aside className="absolute top-0 right-0 h-full w-[272px] max-w-[85vw] bg-white border-l border-[#E3ECF2] shadow-2xl">
-            {renderSidebarContent(true)}
-          </aside>
-        </div>
-      )}
+      <div
+        className={`fixed inset-0 z-50 lg:hidden transition-[visibility] ${
+          mobileMenuOpen
+            ? "visible pointer-events-auto"
+            : "invisible pointer-events-none"
+        }`}
+        style={{ transitionDelay: mobileMenuOpen ? "0ms" : "280ms" }}
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div
+          className={`absolute inset-0 bg-black/35 backdrop-blur-[1px] transition-opacity duration-300 ease-out will-change-[opacity] ${
+            mobileMenuOpen ? "opacity-100" : "opacity-0"
+          }`}
+          onClick={() => setMobileMenuOpen(false)}
+        />
+        <aside
+          className={`absolute top-0 right-0 h-full w-[272px] max-w-[85vw] bg-white border-l border-[#E3ECF2] shadow-2xl will-change-transform ${
+            mobileMenuOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+          style={{
+            transition: `transform ${mobileMenuOpen ? 340 : 280}ms ${
+              mobileMenuOpen
+                ? "cubic-bezier(0.22, 1, 0.36, 1)"
+                : "cubic-bezier(0.4, 0, 0.2, 1)"
+            }`,
+          }}
+        >
+          {renderSidebarContent(true)}
+        </aside>
+      </div>
 
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">

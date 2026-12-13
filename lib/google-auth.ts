@@ -20,7 +20,7 @@ function generateStateToken(): string {
  * Starts the Google OAuth 2.0 Authorization Code flow.
  * Returns false if NEXT_PUBLIC_GOOGLE_CLIENT_ID is not configured.
  */
-export function startGoogleOAuth(returnUrl = '/profile'): boolean {
+export function startGoogleOAuth(returnUrl = ''): boolean {
   const clientId = getGoogleClientId();
   if (!clientId) return false;
 
@@ -46,7 +46,7 @@ export function consumeGoogleOAuthState(returnedState: string | null): {
   returnUrl: string;
 } {
   const expectedState = sessionStorage.getItem(STATE_STORAGE_KEY);
-  const returnUrl = sessionStorage.getItem(RETURN_URL_STORAGE_KEY) || '/profile';
+  const returnUrl = sessionStorage.getItem(RETURN_URL_STORAGE_KEY) || '';
 
   sessionStorage.removeItem(STATE_STORAGE_KEY);
   sessionStorage.removeItem(RETURN_URL_STORAGE_KEY);

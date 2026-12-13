@@ -12,6 +12,7 @@ import {
 import { SEARCH_HISTORY } from '@/lib/constants';
 import {
   buildFlightSearchUrl,
+  getDefaultDepartureDate,
   loadSearchHistory,
   parseRouteHistory,
   saveSearchHistory,
@@ -61,7 +62,7 @@ export default function SearchHistory() {
   const openRoute = (item: string) => {
     const route = parseRouteHistory(item);
     if (!route) return;
-    const today = new Date().toISOString().split('T')[0];
+    const today = getDefaultDepartureDate();
     router.push(
       buildFlightSearchUrl({
         origin: route.origin,

@@ -13,15 +13,15 @@ import {
 } from "@/lib/constants";
 import { useFlightSearch } from "@/hooks/useFlightSearch";
 import { toPersianNum } from "@/lib/utils";
-import type { SearchData, TripType } from "@/lib/types";
+import type { TripType } from "@/lib/types";
 
 const tripTabs = [
+  { id: "oneway", label: "رفت", icon: <PlaneIcon className="w-4 h-4" /> },
   {
     id: "roundtrip",
     label: "رفت و برگشت",
     icon: <PlaneIcon className="w-4 h-4" />,
   },
-  { id: "oneway", label: "رفت", icon: <PlaneIcon className="w-4 h-4" /> },
 ];
 
 interface FlightSearchBoxProps {
@@ -31,7 +31,7 @@ interface FlightSearchBoxProps {
 export default function FlightSearchBox({
   onFlightTypeChange,
 }: FlightSearchBoxProps = {}) {
-  const [tripType, setTripType] = useState<TripType>("roundtrip");
+  const [tripType, setTripType] = useState<TripType>("oneway");
   const [flightType, setFlightType] = useState<string>("system");
   const { searchData, errors, swapCities, updateField, submitSearch } =
     useFlightSearch();
@@ -61,7 +61,11 @@ export default function FlightSearchBox({
         <Tabs
           tabs={tripTabs}
           activeTab={tripType}
-          onChange={(id) => setTripType(id as TripType)}
+          onChange={(id) => {
+            const next = id as TripType;
+            setTripType(next);
+            if (next === "oneway") updateField("returnDate", "");
+          }}
           className="mb-5 pb-4 border-b border-neutral-gray2"
         />
 
@@ -83,7 +87,11 @@ export default function FlightSearchBox({
         </div>
 
         <form onSubmit={submitSearch} noValidate className="space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
+          <div
+            className={`grid grid-cols-1 md:grid-cols-2 ${
+              tripType === "roundtrip" ? "lg:grid-cols-5" : "lg:grid-cols-4"
+            } gap-4`}
+          >
             <div className="lg:col-span-1">
               <AirportSelect
                 label="مبدا"
@@ -156,24 +164,6 @@ export default function FlightSearchBox({
                     {toPersianNum(num)} نفر
                   </option>
                 ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="field-label">کلاس پرواز</label>
-              <select
-                value={searchData.flightClass}
-                onChange={(e) =>
-                  updateField(
-                    "flightClass",
-                    e.target.value as SearchData["flightClass"],
-                  )
-                }
-                className="search-field appearance-none cursor-pointer"
-              >
-                <option value="economy">اقتصادی</option>
-                <option value="business">بیزینس</option>
-                <option value="first">فرست کلاس</option>
               </select>
             </div>
           </div>

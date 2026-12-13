@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeftIcon, PlaneIcon } from "@/components/icons/BilitikoIcons";
 import { POPULAR_FLIGHTS } from "@/lib/constants";
-import { buildFlightSearchUrl } from "@/lib/search-utils";
+import { buildFlightSearchUrl, getDefaultDepartureDate } from "@/lib/search-utils";
 
 const CITIES = ["تهران", "مشهد", "اصفهان", "کیش"] as const;
 
@@ -36,7 +36,7 @@ export default function PopularFlights() {
   const displayFlights = POPULAR_FLIGHTS.filter((f) => f.from === activeCity);
 
   const openFlight = (fromCode: string, toCode: string) => {
-    const today = new Date().toISOString().split("T")[0];
+    const today = getDefaultDepartureDate();
     router.push(
       buildFlightSearchUrl({
         origin: fromCode,

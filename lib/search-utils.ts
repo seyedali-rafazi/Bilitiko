@@ -77,15 +77,40 @@ export function addSearchHistory(routeLabel: string): void {
   }
 }
 
+export function getTodayDateIso(offsetDays = 0): string {
+  const target = new Date();
+  if (offsetDays !== 0) {
+    target.setDate(target.getDate() + offsetDays);
+  }
+  try {
+    // Format as YYYY-MM-DD in Iran time (Asia/Tehran) so neither UTC servers nor UTC conversion shifts to yesterday
+    const formatted = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Tehran',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(target);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(formatted)) {
+      return formatted;
+    }
+  } catch {
+    // Fallback to local device calendar date
+  }
+  const year = target.getFullYear();
+  const month = String(target.getMonth() + 1).padStart(2, '0');
+  const day = String(target.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function getDefaultDepartureDate(): string {
-  return new Date().toISOString().split('T')[0];
+  return getTodayDateIso(0);
 }
 
 export function createDefaultSearchData(): SearchData {
   return {
     origin: '',
     destination: '',
-    departureDate: getDefaultDepartureDate(),
+    departureDate: '',
     returnDate: '',
     passengers: 1,
     flightClass: 'economy',

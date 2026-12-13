@@ -10,7 +10,6 @@ import { BUS_CITIES, TRAIN_CITIES } from '@/lib/constants';
 import {
   addSearchHistory,
   buildTripSearchUrl,
-  getDefaultDepartureDate,
   validateFlightSearch,
   type FlightSearchErrors,
 } from '@/lib/search-utils';
@@ -51,7 +50,7 @@ export default function MobileTripSearchBox({
   const [searchData, setSearchData] = useState<SearchData>({
     origin: '',
     destination: '',
-    departureDate: getDefaultDepartureDate(),
+    departureDate: '',
     returnDate: '',
     passengers: 1,
     flightClass: 'economy',

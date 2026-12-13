@@ -11,7 +11,7 @@ interface GoogleAuthButtonProps {
 
 export default function GoogleAuthButton({
   label = 'ادامه با گوگل',
-  returnUrl = '/profile',
+  returnUrl = '',
 }: GoogleAuthButtonProps) {
   const { error: toastError } = useToast();
   const [redirecting, setRedirecting] = useState(false);

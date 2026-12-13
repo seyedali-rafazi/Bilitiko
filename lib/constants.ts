@@ -14,6 +14,8 @@ export const BANNER_IMAGES = {
   hotelCity: '/banners/hotel-city.webp',
   hotelVilla: '/banners/hotel-villa.webp',
   support: '/banners/support-contact.webp',
+  guide: '/banners/guide-travel.webp',
+  terms: '/banners/terms-policy.webp',
 } as const;
 
 export const DOMESTIC_AIRPORTS: City[] = [

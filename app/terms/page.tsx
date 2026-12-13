@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageLayout from '@/components/layout/PageLayout';
 import Hero from '@/components/layout/Hero';
+import { BANNER_IMAGES } from '@/lib/constants';
 import { constructMetadata } from '@/lib/seo/metadata';
 import { getBreadcrumbSchema } from '@/lib/seo/structured-data';
 import StructuredData from '@/components/seo/StructuredData';
@@ -11,6 +12,7 @@ export const metadata: Metadata = constructMetadata({
   description:
     'شرایط استفاده از موتور جستجو و مقایسه قیمت بیلیتیکو، نحوه نمایش آفرها از چند سایت، مسئولیت سایت‌های ارائه‌دهنده و سیاست حریم خصوصی کاربران.',
   path: '/terms',
+  image: BANNER_IMAGES.terms,
   keywords: [
     'قوانین بیلیتیکو',
     'شرایط استفاده از بیلیتیکو',
@@ -77,12 +79,14 @@ export default function TermsPage() {
   ]);
 
   return (
-    <PageLayout>
+    <PageLayout mobileTitle="قوانین و مقررات">
       <StructuredData data={breadcrumbs} />
       <Hero
         title="قوانین و مقررات"
         subtitle="شرایط استفاده از خدمات جستجو و مقایسه قیمت در بیلیتیکو"
-        height="h-[220px]"
+        backgroundImage={BANNER_IMAGES.terms}
+        height="h-[190px] lg:h-[310px]"
+        variant="illustrated"
       />
 
       <div className="container mx-auto px-4 py-10 lg:py-14 max-w-[1224px] space-y-8">
