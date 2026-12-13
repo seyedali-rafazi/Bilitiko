@@ -1,58 +1,164 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import PageLayout from '@/components/layout/PageLayout';
 import Hero from '@/components/layout/Hero';
-import ContentSection from '@/components/shared/ContentSection';
 import { constructMetadata } from '@/lib/seo/metadata';
 import { getBreadcrumbSchema } from '@/lib/seo/structured-data';
 import StructuredData from '@/components/seo/StructuredData';
 
 export const metadata: Metadata = constructMetadata({
-  title: 'راهنمای خرید آنلاین بلیط | آموزش گام‌به‌گام رزرو در بیلیتیکو',
-  description: 'آموزش کامل رزرو آنلاین بلیط هواپیما، قطار و اتوبوس در بیلیتیکو. راهنمای مراحل انتخاب پرواز، ثبت اطلاعات مسافران و پرداخت بانکی.',
+  title: 'راهنمای استفاده از بیلیتیکو | مقایسه و پیدا کردن بهترین آفرها از چند سایت',
+  description:
+    'بیلیتیکو به‌صورت هم‌زمان چندین سایت معتبر فروش بلیط هواپیما، قطار، اتوبوس و رزرو هتل را جستجو می‌کند و بهترین آفرها و کمترین قیمت‌ها را یکجا به شما نشان می‌دهد.',
   path: '/guide',
-  keywords: ['راهنمای خرید بلیط', 'چگونه بلیط بخریم', 'آموزش رزرو پرواز', 'راهنمای بیلیتیکو'],
+  keywords: [
+    'راهنمای بیلیتیکو',
+    'مقایسه قیمت بلیط',
+    'بهترین آفر بلیط هواپیما',
+    'جستجوگر بلیط',
+  ],
 });
 
 const steps = [
-  { step: 1, title: 'جستجوی پرواز', desc: 'مبدا، مقصد، تاریخ و تعداد مسافران را وارد کنید.' },
-  { step: 2, title: 'انتخاب پرواز', desc: 'از بین پروازهای موجود، مناسب‌ترین را انتخاب کنید.' },
-  { step: 3, title: 'ثبت اطلاعات', desc: 'اطلاعات مسافران و تماس را با دقت وارد کنید.' },
-  { step: 4, title: 'پرداخت', desc: 'از طریق درگاه امن بانکی پرداخت را انجام دهید.' },
-  { step: 5, title: 'دریافت بلیط', desc: 'بلیط به ایمیل و پیامک شما ارسال می‌شود.' },
+  {
+    number: '۰۱',
+    title: 'جستجوی مسیر یا اقامتگاه',
+    desc: 'مبدا، مقصد و تاریخ سفر خود را در بخش پرواز، قطار، اتوبوس یا هتل وارد کنید.',
+  },
+  {
+    number: '۰۲',
+    title: 'جستجوی هم‌زمان در چند سایت',
+    desc: 'بیلیتیکو در همان لحظه چندین سایت معتبر گردشگری را بررسی می‌کند تا مجبور نباشید هر سایت را جداگانه چک کنید.',
+  },
+  {
+    number: '۰۳',
+    title: 'مقایسه و پیدا کردن بهترین آفر',
+    desc: 'تمام نتایج به‌صورت شفاف کنار هم نمایش داده می‌شوند؛ می‌توانید بر اساس کمترین قیمت، ساعت حرکت یا امکانات فیلتر کنید.',
+  },
+  {
+    number: '۰۴',
+    title: 'انتقال برای تکمیل خرید',
+    desc: 'پس از انتخاب مناسب‌ترین آفر، مستقیم به صفحه خرید در سایت ارائه‌دهنده هدایت می‌شوید تا رزرو را نهایی کنید.',
+  },
+];
+
+const notes = [
+  {
+    title: 'بدون کارمزد اضافه',
+    text: 'بیلیتیکو هیچ هزینه اضافه‌ای روی قیمت بلیط یا هتل اعمال نمی‌کند؛ قیمتی که می‌بینید مستقیم از سایت ارائه‌دهنده دریافت می‌شود.',
+  },
+  {
+    title: 'به‌روزرسانی لحظه‌ای قیمت‌ها',
+    text: 'نرخ‌ها و ظرفیت‌ها به‌صورت زنده از چند سایت استخراج می‌شوند، اما در زمان‌های پرتقاضا ممکن است قیمت تا لحظه پرداخت در سایت مقصد تغییر کند.',
+  },
+  {
+    title: 'پشتیبانی و قوانین استرداد',
+    text: 'از آنجا که خرید نهایی در سایت ارائه‌دهنده انجام می‌شود، قوانین کنسلی، تغییر تاریخ و پیگیری بلیط تابع شرایط همان سایت و ایرلاین یا شرکت حمل‌ونقل است.',
+  },
+  {
+    title: 'پیدا کردن ارزان‌ترین زمان سفر',
+    text: 'اگر تاریخ سفرتان انعطاف‌پذیر است، یک تا دو روز قبل و بعد را نیز جستجو کنید تا اختلاف نرخ‌ها در سایت‌های مختلف را بهتر ببینید.',
+  },
+];
+
+const quickLinks = [
+  { label: 'جستجوی بلیط هواپیما', href: '/' },
+  { label: 'جستجوی بلیط قطار', href: '/train' },
+  { label: 'جستجوی بلیط اتوبوس', href: '/bus' },
+  { label: 'مقایسه قیمت هتل', href: '/hotel' },
 ];
 
 export default function GuidePage() {
   const breadcrumbs = getBreadcrumbSchema([
     { name: 'صفحه اصلی', item: '/' },
-    { name: 'راهنمای خرید', item: '/guide' },
+    { name: 'راهنمای استفاده', item: '/guide' },
   ]);
 
   return (
     <PageLayout>
       <StructuredData data={breadcrumbs} />
-      <Hero title="راهنمای خرید بلیط" subtitle="گام به گام تا دریافت بلیط" height="h-[240px]" />
+      <Hero
+        title="راهنمای استفاده از بیلیتیکو"
+        subtitle="چطور بهترین آفرهای سفر را از میان چند سایت معتبر پیدا می‌کنیم"
+        height="h-[220px]"
+      />
 
-      <div className="container mx-auto px-4 py-12 max-w-[1224px]">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-6 mb-12">
-          {steps.map((item) => (
-            <div key={item.step} className="text-center">
-              <div className="w-12 h-12 bg-primary-blue text-white rounded-full flex items-center justify-center text-xl font-bold mx-auto mb-4">
-                {item.step}
+      <div className="container mx-auto px-4 py-10 lg:py-14 max-w-[1224px] space-y-10 lg:space-y-12">
+        {/* Intro */}
+        <section className="bg-white border border-neutral-gray2 rounded-2xl p-6 lg:p-8">
+          <h2 className="text-lg lg:text-xl font-bold text-neutral-gray9 mb-3">
+            بیلیتیکو چطور کار می‌کند؟
+          </h2>
+          <p className="text-sm lg:text-base text-neutral-gray7 leading-8 max-w-4xl">
+            به‌جای اینکه برای پیدا کردن ارزان‌ترین بلیط یا هتل، چندین سایت مختلف را
+            جداگانه باز کنید و قیمت‌ها را یکی‌یکی مقایسه کنید، بیلیتیکو این کار را به‌صورت
+            خودکار برای شما انجام می‌دهد. کافی است یک بار جستجو کنید تا موتور جستجوی
+            بیلیتیکو در لحظه پیشنهادهای چندین سایت معتبر را بررسی کرده و بهترین آفرها را
+            یکجا، شفاف و قابل مقایسه در اختیارتان قرار دهد.
+          </p>
+        </section>
+
+        {/* Steps */}
+        <section>
+          <h2 className="text-lg lg:text-xl font-bold text-neutral-gray9 mb-5">
+            مراحل پیدا کردن بهترین آفر
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-neutral-gray2 border border-neutral-gray2 rounded-2xl overflow-hidden">
+            {steps.map((item) => (
+              <div key={item.number} className="bg-white p-6 flex flex-col">
+                <span className="text-2xl font-extrabold text-primary-blue/80 tracking-tight mb-3">
+                  {item.number}
+                </span>
+                <h3 className="text-[15px] font-bold text-neutral-gray9 mb-2">
+                  {item.title}
+                </h3>
+                <p className="text-xs lg:text-sm text-neutral-gray6 leading-6">
+                  {item.desc}
+                </p>
               </div>
-              <h3 className="font-bold text-neutral-gray8 mb-2">{item.title}</h3>
-              <p className="text-sm text-neutral-gray6">{item.desc}</p>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </section>
 
-        <ContentSection title="نکات مهم">
-          <ul className="list-disc list-inside space-y-2">
-            <li>نام مسافر باید دقیقاً مطابق با مدارک شناسایی باشد</li>
-            <li>برای پروازهای خارجی از اعتبار پاسپورت اطمینان حاصل کنید</li>
-            <li>حداقل ۲ ساعت قبل از پرواز در فرودگاه حضور داشته باشید</li>
-            <li>بلیط را پس از خرید چاپ یا در موبایل ذخیره کنید</li>
-          </ul>
-        </ContentSection>
+        {/* Important Notes */}
+        <section className="bg-white border border-neutral-gray2 rounded-2xl p-6 lg:p-8">
+          <h2 className="text-lg lg:text-xl font-bold text-neutral-gray9 mb-5">
+            نکاتی که بهتر است بدانید
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {notes.map((note) => (
+              <div
+                key={note.title}
+                className="border-r-2 border-primary-blue/60 pr-4"
+              >
+                <h3 className="text-sm lg:text-[15px] font-bold text-neutral-gray9 mb-1.5">
+                  {note.title}
+                </h3>
+                <p className="text-xs lg:text-sm text-neutral-gray6 leading-6">
+                  {note.text}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Quick links */}
+        <section className="flex flex-wrap items-center justify-between gap-4 border-t border-neutral-gray2 pt-8">
+          <p className="text-sm font-medium text-neutral-gray7">
+            آماده مقایسه قیمت‌ها هستید؟
+          </p>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {quickLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="px-4 py-2 text-xs lg:text-sm font-medium text-neutral-gray8 bg-white border border-neutral-gray3 rounded-xl hover:border-primary-blue hover:text-primary-blue transition-colors"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </PageLayout>
   );

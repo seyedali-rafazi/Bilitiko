@@ -187,7 +187,7 @@ export default function HomeSeoSection() {
                   رزرو آنلاین هتل
                 </Link>{" "}
                 با مقایسه لحظه‌ای قیمت‌ها انتخاب نمایید. همچنین برای آشنایی با
-                مراحل رزرو و قوانین کنسلی، بخش‌های{" "}
+                مراحل رزرو و قوانین سفر، بخش‌های{" "}
                 <Link
                   href="/guide"
                   className="text-primary-blue font-medium hover:underline"
@@ -196,10 +196,10 @@ export default function HomeSeoSection() {
                 </Link>{" "}
                 و{" "}
                 <Link
-                  href="/refund"
+                  href="/terms"
                   className="text-primary-blue font-medium hover:underline"
                 >
-                  استرداد بلیط
+                  قوانین و مقررات
                 </Link>{" "}
                 همواره در دسترس شما هستند.
               </p>

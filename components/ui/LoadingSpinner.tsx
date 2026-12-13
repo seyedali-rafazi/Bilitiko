@@ -6,27 +6,27 @@ interface LoadingSpinnerProps {
 
 const sizeMap = {
   sm: {
-    logo: 'h-16',
+    logo: 'h-12',
+    spinner: 'w-7 h-7 border-[2.5px]',
     text: 'text-sm',
     gap: 'gap-3',
-    bar: 'w-32',
   },
   md: {
-    logo: 'h-24 sm:h-28',
+    logo: 'h-16 sm:h-20',
+    spinner: 'w-9 h-9 border-[3px]',
     text: 'text-base',
     gap: 'gap-4',
-    bar: 'w-44',
   },
   lg: {
-    logo: 'h-28 sm:h-32',
+    logo: 'h-20 sm:h-24',
+    spinner: 'w-10 h-10 border-[3px]',
     text: 'text-lg',
     gap: 'gap-5',
-    bar: 'w-52',
   },
 };
 
 export default function LoadingSpinner({
-  message = 'در حال بارگذاری',
+  message = 'در حال بارگذاری...',
   fullScreen = false,
   size = 'md',
 }: LoadingSpinnerProps) {
@@ -34,31 +34,33 @@ export default function LoadingSpinner({
 
   const content = (
     <div className={`flex flex-col items-center ${s.gap}`} role="status" aria-live="polite">
-      <div className="relative flex items-center justify-center px-4 py-2">
-        <div
-          className="absolute inset-0 rounded-full bg-primary-blue/10 blur-2xl animate-pulse"
-          aria-hidden
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/bilitiko-logo.jpg"
-          alt="بیلیتیکو"
-          className={`relative z-10 ${s.logo} w-auto object-contain mix-blend-multiply animate-pulse`}
-        />
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/bilitiko-logo.png"
+        alt="بیلیتیکو"
+        className={`${s.logo} w-auto object-contain`}
+      />
+
+      <div
+        className={`${s.spinner} rounded-full border-[#DCEAF8] border-t-primary-blue animate-spin`}
+        aria-hidden="true"
+      />
 
       <div className="text-center">
-        <p className={`font-bold text-neutral-gray8 ${s.text}`}>{message}</p>
-        <div className={`loader-bar mx-auto mt-3 ${s.bar}`} aria-hidden>
-          <span className="loader-bar-fill" />
-        </div>
+        <p className={`font-bold text-primary-shade4 ${s.text}`}>{message}</p>
+        <p className="text-xs text-neutral-gray6 mt-1">
+          تا چند لحظه دیگر، سفرتان را آغاز کنید
+        </p>
       </div>
     </div>
   );
 
   if (fullScreen) {
     return (
-      <div className="fixed inset-0 z-[200] flex items-center justify-center bg-white/95 backdrop-blur-sm">
+      <div
+        className="fixed inset-0 z-[200] flex items-center justify-center bg-[#F5FAFF] bg-cover bg-bottom bg-no-repeat"
+        style={{ backgroundImage: 'url(/splash-bg.jpg)' }}
+      >
         {content}
       </div>
     );

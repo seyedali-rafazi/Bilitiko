@@ -65,6 +65,7 @@ function refreshAccessToken(): Promise<boolean> {
 
 const AUTH_ENDPOINTS_WITHOUT_RETRY = [
   "/api/v1/users/login",
+  "/api/v1/users/google",
   "/api/v1/users/refresh",
 ];
 
@@ -136,6 +137,13 @@ export const authApi = {
     request<AuthUser>("/api/v1/users/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
+    }),
+
+  /** POST /api/v1/users/google  →  exchanges Google OAuth code, sets auth cookies, returns profile. */
+  googleLogin: (code: string, redirect_uri: string) =>
+    request<AuthUser>("/api/v1/users/google", {
+      method: "POST",
+      body: JSON.stringify({ code, redirect_uri }),
     }),
 
   register: (data: {

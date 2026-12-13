@@ -27,16 +27,16 @@ export default function Hero({
         />
 
         {/* Subtle mobile readability tint only on small screens */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#E8F4FA]/90 via-[#E8F4FA]/50 to-transparent lg:hidden" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-l from-[#E8F4FA]/85 via-[#E8F4FA]/35 to-transparent lg:hidden" />
 
         {/* RTL headline & subtitle positioned over the clean right sky */}
         <div className="container mx-auto px-4 h-full max-w-[1224px] relative z-10 flex items-center">
-          <div className="max-w-sm lg:max-w-[440px] text-right pb-6 lg:pb-14">
-            <h1 className="text-primary-shade4 text-xl sm:text-2xl lg:text-[32px] font-bold leading-[145%] text-balance">
+          <div className="max-w-[215px] sm:max-w-sm lg:max-w-[460px] text-right pb-3 lg:pb-14">
+            <h1 className="font-display text-primary-shade4 text-lg sm:text-2xl lg:text-[36px] font-extrabold leading-[1.35] text-balance">
               {title}
             </h1>
             {subtitle && (
-              <p className="text-primary-shade2 text-xs sm:text-sm lg:text-[15px] mt-2 font-medium leading-relaxed">
+              <p className="text-primary-shade2 text-[11px] sm:text-sm lg:text-base mt-1.5 sm:mt-2 font-medium leading-relaxed line-clamp-2">
                 {subtitle}
               </p>
             )}
@@ -53,13 +53,15 @@ export default function Hero({
         style={{ backgroundImage: `url(${backgroundImage})` }}
       />
       <div className="absolute inset-0 bg-gradient-to-l from-[#1C6FB9]/90 via-[#1C6FB9]/50 to-transparent" />
-      <div className="container mx-auto px-4 h-full flex items-center relative z-10">
-        <div className="max-w-3xl text-right">
-          <h1 className="text-white text-2xl sm:text-3xl md:text-[40px] font-bold leading-[150%] text-balance">
+      <div className="container mx-auto px-4 h-full max-w-[1224px] flex items-center relative z-10">
+        <div className="max-w-xl lg:max-w-3xl text-right">
+          <h1 className="font-display text-white text-2xl sm:text-3xl md:text-[40px] font-extrabold leading-[1.35] text-balance">
             {title}
           </h1>
           {subtitle && (
-            <p className="text-white/90 text-base md:text-lg mt-4">{subtitle}</p>
+            <p className="text-white/90 text-xs sm:text-base md:text-lg mt-2.5 sm:mt-3.5 leading-relaxed">
+              {subtitle}
+            </p>
           )}
         </div>
       </div>

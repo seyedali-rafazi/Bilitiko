@@ -333,19 +333,12 @@ export default function AboutPage() {
                 در بیلیتیکو شفافیت در اطلاع‌رسانی اولویت اصلی ماست. پیش از نهایی کردن
                 رزرو، تمامی جزئیات شامل نوع سرویس، کلاس پروازی، ظرفیت باقی‌مانده و
                 امتیاز مسافران قبلی به‌روشنی نمایش داده می‌شود. همچنین برای آشنایی
-                دقیق‌تر با مراحل خرید، قوانین کنسلی و حقوق مسافر، صفحات{' '}
+                دقیق‌تر با مراحل خرید و حقوق مسافر، صفحات{' '}
                 <Link
                   href="/guide"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   راهنمای خرید بلیط
-                </Link>
-                ،{' '}
-                <Link
-                  href="/refund"
-                  className="text-primary-blue font-medium hover:underline"
-                >
-                  قوانین استرداد بلیط
                 </Link>{' '}
                 و{' '}
                 <Link

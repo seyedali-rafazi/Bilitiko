@@ -90,10 +90,6 @@ export default function Footer() {
               قوانین و مقررات
             </Link>
             <span className="text-neutral-gray3">•</span>
-            <Link href="/refund" className="hover:text-primary-blue transition-colors">
-              استرداد بلیط
-            </Link>
-            <span className="text-neutral-gray3">•</span>
             <Link href="/guide" className="hover:text-primary-blue transition-colors">
               راهنمای خرید
             </Link>

@@ -20,6 +20,7 @@ const config: Config = {
   		fontFamily: {
   			sans: ['"Vazirmatn FD"', '"Vazirmatn"', 'Segoe UI', 'Tahoma', 'sans-serif'],
   			vazir: ['"Vazirmatn FD"', '"Vazirmatn"', 'sans-serif'],
+  			display: ['"Baloo Bhaijaan 2"', '"Vazirmatn FD"', '"Vazirmatn"', 'sans-serif'],
   		},
   		colors: {
   			border: 'hsl(var(--border))',

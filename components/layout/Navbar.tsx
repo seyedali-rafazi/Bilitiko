@@ -42,11 +42,11 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-16 lg:h-[68px] gap-4">
           {/* Brand + Primary Navigation */}
           <div className="flex items-center gap-6 lg:gap-8 min-w-0">
-            <Logo size="sm" />
+            <Logo size="md" />
 
             <span className="hidden lg:block h-6 w-px bg-neutral-gray2" aria-hidden="true" />
 
-            <nav aria-label="منوی اصلی" className="hidden lg:flex items-center gap-1.5">
+            <nav aria-label="منوی اصلی" className="hidden lg:flex items-center gap-2">
               {NAV_LINKS.map((link) => {
                 const active = isActive(link.href);
                 const Icon = NAV_ICONS[link.href];
@@ -55,21 +55,30 @@ export default function Navbar() {
                     key={link.href}
                     href={link.href}
                     className={clsx(
-                      'inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm transition-all whitespace-nowrap',
+                      'group relative inline-flex items-center gap-2 px-3 py-2.5 text-sm transition-colors whitespace-nowrap',
                       active
-                        ? 'bg-primary-tint1 text-primary-blue font-bold ring-1 ring-primary-tint5/60'
-                        : 'text-neutral-gray7 font-medium hover:text-primary-blue hover:bg-neutral-gray1'
+                        ? 'text-primary-blue font-bold'
+                        : 'text-neutral-gray7 font-medium hover:text-primary-blue'
                     )}
                   >
                     {Icon && (
                       <Icon
                         className={clsx(
-                          'w-4 h-4 shrink-0',
-                          active ? 'text-primary-blue' : 'text-neutral-gray5'
+                          'w-4 h-4 shrink-0 transition-colors',
+                          active ? 'text-primary-blue' : 'text-neutral-gray5 group-hover:text-primary-blue'
                         )}
                       />
                     )}
                     <span>{link.label}</span>
+                    <span
+                      aria-hidden="true"
+                      className={clsx(
+                        'absolute bottom-0 inset-x-2 h-[2.5px] rounded-full bg-primary-blue transition-all duration-200',
+                        active
+                          ? 'opacity-100 scale-x-100'
+                          : 'opacity-0 scale-x-0 group-hover:opacity-60 group-hover:scale-x-100'
+                      )}
+                    />
                   </Link>
                 );
               })}
@@ -81,14 +90,23 @@ export default function Navbar() {
             <Link
               href="/contact"
               className={clsx(
-                'hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors',
+                'group relative hidden xl:inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium transition-colors',
                 pathname === '/contact'
-                  ? 'bg-primary-tint1 text-primary-blue font-semibold'
-                  : 'text-neutral-gray7 hover:text-primary-blue hover:bg-neutral-gray1'
+                  ? 'text-primary-blue font-semibold'
+                  : 'text-neutral-gray7 hover:text-primary-blue'
               )}
             >
               <HeadsetIcon className="w-4 h-4 text-primary-blue/80" />
               <span>پشتیبانی</span>
+              <span
+                aria-hidden="true"
+                className={clsx(
+                  'absolute bottom-0 inset-x-2 h-[2px] rounded-full bg-primary-blue transition-all duration-200',
+                  pathname === '/contact'
+                    ? 'opacity-100 scale-x-100'
+                    : 'opacity-0 scale-x-0 group-hover:opacity-60 group-hover:scale-x-100'
+                )}
+              />
             </Link>
 
             {ready && isLoggedIn ? (

@@ -10,24 +10,31 @@ const ICONS = [CreditCardIcon, GlobeIcon, HeadsetIcon, SmartphoneIcon];
 
 export default function AdvantagesSection() {
   return (
-    <div className="bg-primary-tint1 py-12 lg:py-16 mb-12">
-      <div className="container mx-auto px-4 max-w-[1224px]">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 lg:gap-8">
-          {ADVANTAGES.map((item, index) => {
-            const Icon = ICONS[index] ?? GlobeIcon;
-            return (
-              <div key={index} className="flex flex-col items-center text-center">
-                <div className="w-20 h-20 lg:w-24 lg:h-24 bg-white border border-primary-tint5 rounded-3xl flex items-center justify-center mb-4 lg:mb-6 shadow-sm">
-                  <Icon className="w-9 h-9 lg:w-11 lg:h-11 text-primary-blue" />
-                </div>
-                <h3 className="text-sm lg:text-lg font-bold text-primary-shade4 leading-relaxed">
+    <section
+      aria-label="مزایای بیلیتیکو"
+      className="container mx-auto px-4 max-w-[1224px] mb-12"
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-neutral-gray2 border border-neutral-gray2 rounded-2xl overflow-hidden">
+        {ADVANTAGES.map((item, index) => {
+          const Icon = ICONS[index] ?? GlobeIcon;
+          return (
+            <div
+              key={item.title}
+              className="bg-white px-5 py-5 lg:px-6 lg:py-6 flex items-start gap-3.5 text-right"
+            >
+              <Icon className="w-6 h-6 text-primary-blue shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <h3 className="text-sm lg:text-[15px] font-bold text-neutral-gray9 leading-snug mb-1">
                   {item.title}
                 </h3>
+                <p className="text-xs text-neutral-gray6 leading-5">
+                  {item.description}
+                </p>
               </div>
-            );
-          })}
-        </div>
+            </div>
+          );
+        })}
       </div>
-    </div>
+    </section>
   );
 }

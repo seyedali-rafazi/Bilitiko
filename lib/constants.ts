@@ -248,16 +248,27 @@ export const FAQS: FAQ[] = [
 ];
 
 export const ADVANTAGES = [
-  { title: 'کمترین نرخ خرید بلیط' },
-  { title: 'خدمات آنلاین' },
-  { title: 'پاسخگویی 24 ساعته' },
-  { title: 'دسترسی آسان و راحت' },
+  {
+    title: 'کمترین نرخ خرید بلیط',
+    description: 'مقایسه لحظه‌ای قیمت‌ها بدون کارمزد پنهان',
+  },
+  {
+    title: 'خدمات آنلاین',
+    description: 'صدور آنی بلیط و استرداد اینترنتی در چند ثانیه',
+  },
+  {
+    title: 'پاسخگویی ۲۴ ساعته',
+    description: 'همراهی تیم پشتیبانی در تمام روزهای هفته',
+  },
+  {
+    title: 'دسترسی آسان و راحت',
+    description: 'رزرو پرواز، قطار، اتوبوس و هتل از یکجا',
+  },
 ];
 
 export const FOOTER_LINKS = [
   { label: 'درباره ما', href: '/about' },
   { label: 'تماس با ما', href: '/contact' },
-  { label: 'استرداد بلیط', href: '/refund' },
   { label: 'راهنمای خرید بلیط', href: '/guide' },
   { label: 'قوانین و مقررات', href: '/terms' },
 ];

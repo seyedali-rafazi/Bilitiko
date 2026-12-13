@@ -160,12 +160,12 @@ export default function BusSeoSection() {
                 >
                   رزرو آنلاین هتل
                 </Link>{" "}
-                استفاده نمایید. برای اطلاع از قوانین کنسلی، صفحه{" "}
+                استفاده نمایید. برای اطلاع از قوانین و مقررات، صفحه{" "}
                 <Link
-                  href="/refund"
+                  href="/terms"
                   className="text-primary-blue font-medium hover:underline"
                 >
-                  استرداد بلیط
+                  قوانین و مقررات
                 </Link>{" "}
                 را مطالعه کنید.
               </p>

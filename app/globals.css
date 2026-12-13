@@ -1,3 +1,20 @@
+/* Local Baloo Bhaijaan 2 (Rounded Display Font for Banners) */
+@font-face {
+  font-family: 'Baloo Bhaijaan 2';
+  src: url('/fonts/baloo-bhaijaan-2/BalooBhaijaan2-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Baloo Bhaijaan 2';
+  src: url('/fonts/baloo-bhaijaan-2/BalooBhaijaan2-ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Local Vazirmatn FD (Farsi Digits) Fonts */
 @font-face {
   font-family: 'Vazirmatn FD';
