@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Headphones } from 'lucide-react';
 import { MailIcon, PhoneIcon, ShieldIcon, SignOutIcon, SuitcaseIcon, TicketIcon } from '@/components/icons/BilitikoIcons';
 import { Card, CardContent } from '@/components/ui/shadcn/card';
 import { Button } from '@/components/ui/shadcn/button';
@@ -6,7 +7,7 @@ import { Separator } from '@/components/ui/shadcn/separator';
 import { getUserDisplayName, getUserInitials } from '@/lib/session';
 import type { UserSession } from '@/lib/types';
 
-type ProfileTab = 'account' | 'tickets' | 'trips';
+type ProfileTab = 'account' | 'tickets' | 'trips' | 'support';
 
 function SidebarLink({
   href,
@@ -74,6 +75,12 @@ export default function ProfileSidebar({
               active={activeTab === 'tickets'}
             />
             <SidebarLink href="/profile?tab=trips" icon={<SuitcaseIcon />} label="سفرهای من" active={activeTab === 'trips'} />
+            <SidebarLink
+              href="/profile?tab=support"
+              icon={<Headphones className="w-4 h-4" />}
+              label="تیکت‌های پشتیبانی"
+              active={activeTab === 'support'}
+            />
             <SidebarLink href="/insurance" icon={<ShieldIcon />} label="خرید بیمه" />
           </nav>
 

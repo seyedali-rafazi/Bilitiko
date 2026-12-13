@@ -12,6 +12,7 @@ import {
   TicketsSection,
   TripsSection,
 } from "./_components/ProfileSections";
+import SupportTicketsSection from "./_components/SupportTicketsSection";
 import {
   bookingToTicket,
   insuranceBookingToTicket,
@@ -27,7 +28,7 @@ import { getUser, setUser } from "@/lib/session";
 import { authApi } from "@/lib/api";
 import type { UserTicket } from "@/lib/types";
 
-type ProfileTab = "account" | "tickets" | "trips";
+type ProfileTab = "account" | "tickets" | "trips" | "support";
 
 function ProfileContent() {
   const searchParams = useSearchParams();
@@ -110,6 +111,10 @@ function ProfileContent() {
       subtitle: "لیست بلیط‌های خریداری شده",
     },
     trips: { title: "سفرهای من", subtitle: "لیست بلیط‌های رزرو شده" },
+    support: {
+      title: "تیکت‌های پشتیبانی",
+      subtitle: "مشاهده و پیگیری گفتگوها با تیم پشتیبانی",
+    },
   };
 
   return (
@@ -150,6 +155,7 @@ function ProfileContent() {
                 onRefresh={handleRefresh}
               />
             )}
+            {tab === "support" && <SupportTicketsSection />}
           </div>
         </div>
       </div>

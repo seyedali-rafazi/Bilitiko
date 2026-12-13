@@ -39,6 +39,11 @@ const errorMap: ErrorEntry[] = [
   [/phone.*invalid/i, 'شماره موبایل معتبر نیست.'],
   [/enter a valid phone/i, 'شماره موبایل معتبر نیست.'],
 
+  // Support tickets
+  [/this ticket is closed/i, 'این تیکت بسته شده است و امکان ارسال پاسخ جدید وجود ندارد.'],
+  [/ticket not found/i, 'تیکت مورد نظر یافت نشد.'],
+  [/not authorized to access this ticket/i, 'شما مجاز به دسترسی به این تیکت نیستید.'],
+
   // General validation
   [/field required/i, 'تمام فیلدهای اجباری را پر کنید.'],
   [/value error/i, 'اطلاعات وارد شده معتبر نیست.'],

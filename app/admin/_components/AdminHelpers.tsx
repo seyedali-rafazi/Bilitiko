@@ -43,9 +43,9 @@ export function getRoleMeta(role: number) {
     return {
       label: "سوپر ادمین",
       enLabel: "Super Admin",
-      fullLabel: "مدیر ارشد (Super Admin)",
+      fullLabel: "سوپر ادمین",
       badgeClass:
-        "bg-[#FBF3E4] text-[#9A6F26] border border-[#EBD6AE]",
+        "bg-indigo-50 text-indigo-700 border border-indigo-200/80",
       Icon: Crown,
     };
   }
@@ -53,9 +53,9 @@ export function getRoleMeta(role: number) {
     return {
       label: "ادمین",
       enLabel: "Admin",
-      fullLabel: "ادمین (Admin)",
+      fullLabel: "ادمین",
       badgeClass:
-        "bg-[#EAF5FC] text-[#1774A3] border border-[#C6E4F5]",
+        "bg-primary-tint1 text-primary-shade1 border border-[#C6E4F5]",
       Icon: ShieldCheck,
     };
   }
@@ -64,7 +64,7 @@ export function getRoleMeta(role: number) {
     enLabel: "User",
     fullLabel: "کاربر عادی",
     badgeClass:
-      "bg-[#F3F2EE] text-[#5F5B53] border border-[#E3DFD6]",
+      "bg-neutral-gray1 text-neutral-gray7 border border-neutral-gray2",
     Icon: UserIcon,
   };
 }

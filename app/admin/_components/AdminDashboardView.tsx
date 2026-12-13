@@ -40,13 +40,13 @@ export default function AdminDashboardView({
           {Array.from({ length: 8 }).map((_, i) => (
             <div
               key={i}
-              className="h-28 rounded-[20px] bg-white/80 border border-[#ECE8DF] animate-pulse"
+              className="h-28 rounded-[20px] bg-white/80 border border-[#E3ECF2] animate-pulse"
             />
           ))}
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-8 h-72 rounded-[22px] bg-white/80 border border-[#ECE8DF] animate-pulse" />
-          <div className="lg:col-span-4 h-72 rounded-[22px] bg-white/80 border border-[#ECE8DF] animate-pulse" />
+          <div className="lg:col-span-8 h-72 rounded-[22px] bg-white/80 border border-[#E3ECF2] animate-pulse" />
+          <div className="lg:col-span-4 h-72 rounded-[22px] bg-white/80 border border-[#E3ECF2] animate-pulse" />
         </div>
       </div>
     );
@@ -63,7 +63,7 @@ export default function AdminDashboardView({
       label: "درآمد ماه جاری",
       value: formatToman(stats?.month_revenue),
       icon: Sparkles,
-      iconBg: "bg-violet-50 text-violet-600",
+      iconBg: "bg-primary-tint1 text-primary-blue",
     },
     {
       label: "کل کاربران",
@@ -81,7 +81,7 @@ export default function AdminDashboardView({
       label: "کل رزروها",
       value: formatFaNumber(stats?.total_bookings),
       icon: Ticket,
-      iconBg: "bg-amber-50 text-amber-600",
+      iconBg: "bg-primary-tint1 text-primary-shade1",
     },
     {
       label: "رزروهای تایید شده",
@@ -93,7 +93,7 @@ export default function AdminDashboardView({
       label: "رزروهای در انتظار",
       value: formatFaNumber(stats?.pending_bookings),
       icon: Clock,
-      iconBg: "bg-orange-50 text-orange-600",
+      iconBg: "bg-amber-50 text-amber-600",
     },
     {
       label: "رزروهای لغو شده",
@@ -105,22 +105,22 @@ export default function AdminDashboardView({
 
   const roleRows = [
     {
-      label: "سوپر ادمین (کد ۰)",
+      label: "سوپر ادمین",
       count: stats?.super_admins_count ?? 0,
       unit: "نفر",
-      pillClass: "bg-[#FBF3E4] text-[#9A6F26]",
+      pillClass: "bg-indigo-50 text-indigo-700",
     },
     {
-      label: "ادمین (کد ۱)",
+      label: "ادمین",
       count: stats?.admins_count ?? 0,
       unit: "نفر",
-      pillClass: "bg-[#EAF5FC] text-[#1774A3]",
+      pillClass: "bg-primary-tint1 text-primary-shade1",
     },
     {
-      label: "کاربر عادی (کد ۲)",
+      label: "کاربر عادی",
       count: stats?.regular_users_count ?? 0,
       unit: "نفر",
-      pillClass: "bg-[#F3F2EE] text-[#5F5B53]",
+      pillClass: "bg-neutral-gray1 text-neutral-gray7",
     },
   ];
 
@@ -132,14 +132,14 @@ export default function AdminDashboardView({
 
   return (
     <div className="space-y-6">
-      {/* KPI Grid (inspired by airy soft-card dashboard) */}
+      {/* KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {kpiCards.map((card) => {
           const Icon = card.icon;
           return (
             <div
               key={card.label}
-              className="bg-[#FDFCFA] rounded-[20px] border border-[#ECE8DF] p-5 shadow-[0_2px_12px_rgba(30,24,16,0.03)] hover:shadow-[0_6px_20px_rgba(30,24,16,0.06)] transition-shadow"
+              className="bg-white rounded-[20px] border border-[#E3ECF2] p-5 shadow-[0_2px_12px_rgba(12,58,82,0.03)] hover:shadow-[0_6px_20px_rgba(29,145,204,0.08)] transition-shadow"
             >
               <div className="flex items-start justify-between gap-3">
                 <div
@@ -148,10 +148,10 @@ export default function AdminDashboardView({
                   <Icon className="w-5 h-5" />
                 </div>
                 <div className="text-left min-w-0 flex-1">
-                  <p className="text-xs font-medium text-[#7C766B] truncate">
+                  <p className="text-xs font-medium text-neutral-gray6 truncate">
                     {card.label}
                   </p>
-                  <p className="text-lg sm:text-xl font-bold text-[#23201B] mt-2 truncate">
+                  <p className="text-lg sm:text-xl font-bold text-neutral-gray9 mt-2 truncate">
                     {card.value}
                   </p>
                 </div>
@@ -164,18 +164,18 @@ export default function AdminDashboardView({
       {/* Lower Two-Column Section */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Recent Users Card */}
-        <div className="lg:col-span-8 bg-[#FDFCFA] rounded-[22px] border border-[#ECE8DF] p-5 sm:p-6 shadow-[0_2px_12px_rgba(30,24,16,0.03)]">
+        <div className="lg:col-span-8 bg-white rounded-[22px] border border-[#E3ECF2] p-5 sm:p-6 shadow-[0_2px_12px_rgba(12,58,82,0.03)]">
           <div className="flex items-center justify-between mb-5">
             <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#B48E50]" />
-              <h2 className="text-base font-bold text-[#23201B]">
+              <Sparkles className="w-4 h-4 text-primary-blue" />
+              <h2 className="text-base font-bold text-neutral-gray9">
                 آخرین کاربران ثبت‌نامی
               </h2>
             </div>
             <button
               type="button"
               onClick={() => onNavigateTab("users")}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#9A6F26] hover:text-[#7D581B] transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary-blue hover:text-primary-shade1 transition-colors"
             >
               <span>مشاهده همه</span>
               <ArrowUpLeft className="w-3.5 h-3.5" />
@@ -187,17 +187,17 @@ export default function AdminDashboardView({
               {stats.recent_users.map((u) => (
                 <div
                   key={u.id}
-                  className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F8F6F1]/80 border border-[#EFECE4] hover:border-[#E2DAC9] transition-colors"
+                  className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#F7FAFC] border border-[#E7EFF5] hover:border-[#C5E0F0] transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#EFE6D5] text-[#8A6526] font-bold text-sm flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-primary-tint1 text-primary-shade1 font-bold text-sm flex items-center justify-center shrink-0">
                       {getInitials(u.first_name, u.last_name, u.email)}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-bold text-[#23201B] truncate">
+                      <p className="text-sm font-bold text-neutral-gray9 truncate">
                         {`${u.first_name} ${u.last_name}`.trim() || "کاربر بیلیتیکو"}
                       </p>
-                      <p className="text-xs text-[#7C766B] truncate" dir="ltr">
+                      <p className="text-xs text-neutral-gray6 truncate" dir="ltr">
                         {u.email}
                       </p>
                     </div>
@@ -206,7 +206,7 @@ export default function AdminDashboardView({
                   <div className="flex items-center gap-2.5 shrink-0">
                     <RoleBadge role={u.role} />
                     <StatusBadge isActive={u.is_active} />
-                    <span className="hidden sm:inline text-xs text-[#8C857A]">
+                    <span className="hidden sm:inline text-xs text-neutral-gray6">
                       {formatFaDate(u.date_joined)}
                     </span>
                   </div>
@@ -214,7 +214,7 @@ export default function AdminDashboardView({
               ))}
             </div>
           ) : (
-            <div className="py-12 text-center text-sm text-[#8C857A]">
+            <div className="py-12 text-center text-sm text-neutral-gray6">
               هنوز کاربری ثبت‌نام نکرده است.
             </div>
           )}
@@ -222,20 +222,20 @@ export default function AdminDashboardView({
 
         {/* Distribution Summary Card */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="bg-[#FDFCFA] rounded-[22px] border border-[#ECE8DF] p-5 sm:p-6 shadow-[0_2px_12px_rgba(30,24,16,0.03)]">
+          <div className="bg-white rounded-[22px] border border-[#E3ECF2] p-5 sm:p-6 shadow-[0_2px_12px_rgba(12,58,82,0.03)]">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-[#23201B]">
+              <h2 className="text-base font-bold text-neutral-gray9">
                 توزیع نقش کاربران
               </h2>
-              <ShieldCheck className="w-4 h-4 text-[#B48E50]" />
+              <ShieldCheck className="w-4 h-4 text-primary-blue" />
             </div>
-            <div className="divide-y divide-[#F0EDE6]">
+            <div className="divide-y divide-[#EEF3F7]">
               {roleRows.map((row) => (
                 <div
                   key={row.label}
                   className="flex items-center justify-between py-3 first:pt-1 last:pb-1"
                 >
-                  <span className="text-sm font-medium text-[#4A453D]">
+                  <span className="text-sm font-medium text-neutral-gray8">
                     {row.label}
                   </span>
                   <span
@@ -248,23 +248,23 @@ export default function AdminDashboardView({
             </div>
           </div>
 
-          <div className="bg-[#FDFCFA] rounded-[22px] border border-[#ECE8DF] p-5 sm:p-6 shadow-[0_2px_12px_rgba(30,24,16,0.03)]">
+          <div className="bg-white rounded-[22px] border border-[#E3ECF2] p-5 sm:p-6 shadow-[0_2px_12px_rgba(12,58,82,0.03)]">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-[#23201B]">
+              <h2 className="text-base font-bold text-neutral-gray9">
                 توزیع رزروها بر اساس نوع
               </h2>
-              <Ticket className="w-4 h-4 text-[#1D91CC]" />
+              <Ticket className="w-4 h-4 text-primary-blue" />
             </div>
-            <div className="divide-y divide-[#F0EDE6]">
+            <div className="divide-y divide-[#EEF3F7]">
               {bookingTypeRows.map((row) => (
                 <div
                   key={row.label}
                   className="flex items-center justify-between py-3 first:pt-1 last:pb-1"
                 >
-                  <span className="text-sm font-medium text-[#4A453D]">
+                  <span className="text-sm font-medium text-neutral-gray8">
                     {row.label}
                   </span>
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#F6EFE2] text-[#8F6A2E]">
+                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary-tint1 text-primary-shade1">
                     {formatFaNumber(row.count)} رزرو
                   </span>
                 </div>

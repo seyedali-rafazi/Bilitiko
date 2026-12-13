@@ -5,10 +5,10 @@ import { getBreadcrumbSchema, getOrganizationSchema } from '@/lib/seo/structured
 import StructuredData from '@/components/seo/StructuredData';
 
 export const metadata: Metadata = constructMetadata({
-  title: 'تماس با ما | پشتیبانی ۲۴ ساعته بیلیتیکو',
-  description: 'ارتباط با تیم پشتیبانی ۲۴ ساعته بیلیتیکو. پاسخگویی آنلاین، تلفنی و ایمیل برای رزرو بلیط هواپیما، قطار و اتوبوس.',
+  title: 'تماس با ما | پشتیبانی آنلاین بیلیتیکو',
+  description: 'ثبت تیکت پشتیبانی و ارتباط مستقیم با تیم پشتیبانی بیلیتیکو برای پیگیری رزرو بلیط هواپیما، قطار و اتوبوس.',
   path: '/contact',
-  keywords: ['تماس با بیلیتیکو', 'پشتیبانی بیلیتیکو', 'تلفن بیلیتیکو', 'آدرس بیلیتیکو'],
+  keywords: ['تماس با بیلیتیکو', 'پشتیبانی بیلیتیکو', 'ثبت تیکت بیلیتیکو'],
 });
 
 export default function ContactPage() {
