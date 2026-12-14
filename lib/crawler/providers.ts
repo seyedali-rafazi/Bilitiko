@@ -1,5 +1,6 @@
 /**
- * Live Iranian travel providers crawler (Alibaba.ir, MrBilit.com, Jabama.com).
+ * Live Iranian travel providers crawler
+ * (Alibaba.ir, MrBilit.com, Jabama.com, SnappTrip.com, FlyToday.ir).
  * Fetches real-time ticket availability and builds direct deep-link redirect URLs
  * so users are redirected to the source website when clicking a ticket.
  */
@@ -110,7 +111,7 @@ export const JABAMA_CITY_SLUGS: Record<string, { slug: string; label: string }> 
   kerman: { slug: 'city-kerman', label: 'کرمان' },
 };
 
-export type ProviderSlug = 'alibaba' | 'mrbilit' | 'jabama';
+export type ProviderSlug = 'alibaba' | 'mrbilit' | 'jabama' | 'snapptrip' | 'flytoday';
 
 export interface CrawledFlight {
   _id: number;
@@ -699,17 +700,18 @@ function resolveJabamaCityKey(cityInput: string): string {
 export async function crawlJabamaStays(
   cityKey = 'mashhad',
   limit = 18,
-  options?: { checkIn?: string; checkOut?: string; guests?: number },
+  options?: { checkIn?: string; checkOut?: string; guests?: number; page?: number },
 ): Promise<CrawledStay[]> {
   const resolvedKey = resolveJabamaCityKey(cityKey);
   const cityInfo = JABAMA_CITY_SLUGS[resolvedKey] ?? JABAMA_CITY_SLUGS.mashhad;
-  const url = `https://gw.jabama.com/api/v4/keyword/${cityInfo.slug}?page-number=1&page-size=${limit}`;
+  const page = Math.max(1, options?.page ?? 1);
+  const url = `https://gw.jabama.com/api/v4/keyword/${cityInfo.slug}?page-number=${page}&page-size=${limit}`;
 
   const res = await fetchJsonWithTimeout<{
     result?: { items?: Array<Record<string, unknown>> };
   }>(url, {
     method: 'POST',
-    body: JSON.stringify({ 'page-size': limit, 'page-number': 1 }),
+    body: JSON.stringify({ 'page-size': limit, 'page-number': page }),
   });
 
   const items = res?.result?.items ?? [];
@@ -760,4 +762,711 @@ export async function crawlJabamaStays(
       };
     })
     .filter((x): x is CrawledStay => x !== null);
+}
+
+
+// ─── 6. SnappTrip Flights (Domestic & International) ────────────────────────
+
+const SNAPPTRIP_HEADERS: Record<string, string> = {
+  'Accept-Language': 'fa',
+  channel: 'website',
+  Origin: 'https://www.snapptrip.com',
+  Referer: 'https://www.snapptrip.com/',
+};
+
+export async function crawlSnappTripFlights(params: {
+  origin: string;
+  destination: string;
+  departureDate: string;
+  passengers?: number;
+  flightClass?: string;
+}): Promise<CrawledFlight[]> {
+  const origin = params.origin.toUpperCase();
+  const destination = params.destination.toUpperCase();
+  const date = normalizeDate(params.departureDate);
+  const adult = Math.max(1, params.passengers ?? 1);
+  const domestic = isDomesticRoute(origin, destination);
+  const reqOrigin = !domestic && origin === 'THR' ? 'IKA' : origin;
+  const reqDest = !domestic && destination === 'THR' ? 'IKA' : destination;
+
+  const cabinMap: Record<string, string> = {
+    economy: 'ECONOMY',
+    business: 'BUSINESS',
+    first: 'FIRST',
+  };
+  const cabinType = cabinMap[(params.flightClass || 'economy').toLowerCase()] || 'ECONOMY';
+
+  const endpoint = domestic
+    ? 'https://flight.snapptrip.com/dom-flights/v1/one-way/search'
+    : 'https://ift.snapptrip.com/api/listing/v1/one-way/search';
+
+  const payload = domestic
+    ? {
+        origin: reqOrigin,
+        destination: reqDest,
+        departureDate: date,
+        adultCount: adult,
+        childCount: 0,
+        infantCount: 0,
+      }
+    : {
+        origin: reqOrigin,
+        destination: reqDest,
+        originIsCity: false,
+        destinationIsCity: true,
+        adultCount: adult,
+        childCount: 0,
+        infantCount: 0,
+        departureDate: date,
+        cabinType,
+      };
+
+  const res = await fetchJsonWithTimeout<{
+    airfares?: Array<Record<string, unknown>>;
+  }>(
+    endpoint,
+    {
+      method: 'POST',
+      headers: SNAPPTRIP_HEADERS,
+      body: JSON.stringify(payload),
+    },
+    10000,
+  );
+
+  const airfares = res?.airfares ?? [];
+  const bookingUrl = domestic
+    ? `https://www.snapptrip.com/flights/${reqOrigin}_city/${reqDest}_city?departDate=${date}&adults=${adult}&children=0&infants=0`
+    : `https://www.snapptrip.com/inter-flights/${reqOrigin}/${reqDest}?departDate=${date}&adults=${adult}&children=0&infants=0`;
+
+  return airfares
+    .slice(0, 35)
+    .map((af, idx): CrawledFlight | null => {
+      const routes = (af.routes as Array<Record<string, unknown>> | undefined) ?? [];
+      const firstRoute = routes[0];
+      const segments = (firstRoute?.segments as Array<Record<string, unknown>> | undefined) ?? [];
+      const firstSeg = segments[0];
+      const lastSeg = segments[segments.length - 1] ?? firstSeg;
+      if (!firstSeg) return null;
+
+      const pricing = (af.pricing ?? {}) as Record<string, unknown>;
+      const pricingDetails =
+        (pricing.pricingDetails as Array<Record<string, unknown>> | undefined) ?? [];
+      const adlDetail = pricingDetails.find((p) => p.passengerType === 'ADULT');
+      const adultRial = Number(
+        adlDetail?.payablePrice ??
+          adlDetail?.basePrice ??
+          pricing.totalPayablePrice ??
+          pricing.totalBasePrice ??
+          0,
+      );
+      if (adultRial <= 0) return null;
+
+      const priceToman = Math.round(adultRial / 10);
+      const seats = Number(firstSeg.seatsRemaining ?? 4);
+      if (seats <= 0) return null;
+
+      const airlineInfo = (firstSeg.carrierAirlineInfo ?? {}) as Record<string, unknown>;
+      const airlineCode = String(
+        airlineInfo.airlineCode || firstSeg.carrierAirlineCode || af.airlineCode || '',
+      );
+      const airlineName = String(airlineInfo.airlineName || airlineCode || 'ایرلاین');
+      const leave = String(firstSeg.departureDateTime ?? `${date}T00:00:00`);
+      const arrive = String(lastSeg.arrivalDateTime ?? leave);
+      const durationMin = Number(
+        firstRoute?.totalJourneyDuration ?? firstSeg.journeyDuration ?? diffIsoMinutes(leave, arrive),
+      );
+      const stops = Math.max(0, segments.length - 1);
+      const flightNo = `${airlineCode}-${String(firstSeg.flightNumber ?? '')}`.replace(/^-|-$/g, '');
+
+      const features: string[] = [];
+      features.push(firstSeg.isCharter ? 'چارتری' : 'سیستمی');
+      features.push(stops === 0 ? 'پرواز مستقیم' : `${stops} توقف`);
+      if (firstSeg.equipment) features.push(String(firstSeg.equipment));
+      if (firstSeg.fareClass) features.push(`کلاس ${String(firstSeg.fareClass)}`);
+
+      const segCabin = String(firstSeg.cabinType || '').toUpperCase();
+      const flightClass: CrawledFlight['flight_class'] =
+        segCabin === 'BUSINESS' ? 'business' : segCabin === 'FIRST' ? 'first' : 'economy';
+
+      return {
+        _id: stableNumericId(
+          `snapptrip-flight-${String(af.id ?? flightNo)}-${leave}-${priceToman}-${idx}`,
+        ),
+        airline: airlineName,
+        logo: airlineCode
+          ? `https://fs.snapptrip.com/assets/airlines/48x48/${airlineCode}.png`
+          : '',
+        flight_number: flightNo || 'پرواز',
+        origin: String(firstRoute?.originAirportCode || reqOrigin),
+        destination: String(firstRoute?.destinationAirportCode || reqDest),
+        departure_time: leave,
+        arrival_time: arrive,
+        duration: formatDurationMinutes(durationMin),
+        price: priceToman,
+        available_seats: seats,
+        stops,
+        flight_class: flightClass,
+        features: features.slice(0, 4),
+        provider_name: 'اسنپ‌تریپ',
+        provider_slug: 'snapptrip',
+        booking_url: bookingUrl,
+      };
+    })
+    .filter((x): x is CrawledFlight => x !== null);
+}
+
+// ─── 7. SnappTrip Bus Crawler ───────────────────────────────────────────────
+
+export const SNAPPTRIP_BUS_CITIES: Record<string, string> = {
+  تهران: 'Tehran',
+  مشهد: 'Mashhad',
+  اصفهان: 'Esfahan',
+  شیراز: 'Shiraz',
+  تبریز: 'Tabriz',
+  رشت: 'Rasht',
+  اهواز: 'Ahvaz',
+  همدان: 'Hamedan',
+  یزد: 'Yazd',
+  قم: 'Qom',
+  کرمان: 'Kerman',
+  بندرعباس: 'BandarAbbas',
+};
+
+export async function crawlSnappTripBus(params: {
+  origin: string;
+  destination: string;
+  departureDate: string;
+}): Promise<CrawledTransportTrip[]> {
+  const originEn = SNAPPTRIP_BUS_CITIES[params.origin.trim()];
+  const destEn = SNAPPTRIP_BUS_CITIES[params.destination.trim()];
+  if (!originEn || !destEn) return [];
+
+  const date = normalizeDate(params.departureDate);
+  const url = `https://fp.snapptrip.com/bus-listing-go/v2/availability/${originEn}/to/${destEn}/on/${date}`;
+
+  const res = await fetchJsonWithTimeout<{
+    solutions?: Array<Record<string, unknown>>;
+  }>(url, { headers: SNAPPTRIP_HEADERS }, 9000);
+
+  const list = res?.solutions ?? [];
+  const bookingUrl = `https://www.snapptrip.com/bus/${originEn}/${destEn}?departDate=${date}`;
+
+  return list
+    .filter((b) => Number(b.finalPrice ?? b.price ?? 0) > 0 && Number(b.capacity ?? 0) > 0)
+    .slice(0, 40)
+    .map((b, idx) => {
+      const priceToman = Math.round(Number(b.finalPrice ?? b.price) / 10);
+      const companyObj = (b.company ?? {}) as Record<string, unknown>;
+      const originTerm = (b.originTerminal ?? {}) as Record<string, unknown>;
+      const destTerm = (b.destinationTerminal ?? {}) as Record<string, unknown>;
+      const departureIso = String(
+        b.departureDatetime ?? `${date}T${String(b.departureTime ?? '00:00')}:00`,
+      );
+      const arrivalIso = String(b.arrivalDatetime ?? '');
+      const durationMin = Number(b.journeyDuration ?? 0);
+
+      const features: string[] = [];
+      if (b.busDescription) features.push(String(b.busDescription).trim());
+      else if (b.busType) features.push(String(b.busType).trim());
+      if (originTerm.name) features.push(`مبدا: ${String(originTerm.name)}`);
+      if (destTerm.name) features.push(`مقصد: ${String(destTerm.name)}`);
+
+      return {
+        _id: stableNumericId(
+          `snapptrip-bus-${String(companyObj.name ?? '')}-${departureIso}-${priceToman}-${idx}`,
+        ),
+        transport_type: 'bus' as const,
+        company: String(companyObj.name || 'تعاونی اتوبوسرانی').replace(/\s+/g, ' ').trim(),
+        logo: '',
+        trip_number: String(b.serviceId || `BUS-${idx + 1}`),
+        origin: String(b.originCity || params.origin),
+        destination: String(b.destinationCity || params.destination),
+        departure_time: departureIso,
+        arrival_time: arrivalIso || String(b.departureTime || ''),
+        duration: durationMin > 0 ? formatDurationMinutes(durationMin) : 'مسیر جاده‌ای',
+        price: priceToman,
+        available_seats: Number(b.capacity ?? 1),
+        features: features.slice(0, 4),
+        provider_name: 'اسنپ‌تریپ',
+        provider_slug: 'snapptrip' as const,
+        booking_url: bookingUrl,
+      };
+    });
+}
+
+// ─── 8. SnappTrip Train Crawler ─────────────────────────────────────────────
+
+export const SNAPPTRIP_TRAIN_STATIONS: Record<string, string> = {
+  تهران: 'Tehran',
+  مشهد: 'Mashhad',
+  اصفهان: 'Isfahan',
+  شیراز: 'Shiraz',
+  تبریز: 'Tabriz',
+  یزد: 'Yazd',
+  بندرعباس: 'BandarAbbas',
+  قم: 'Qom',
+  کرمان: 'Kerman',
+  اهواز: 'Ahvaz',
+};
+
+const TRAIN_FEATURE_FA: Record<string, string> = {
+  AIR_CONDITION: 'تهویه مطبوع',
+  MEDIA: 'سیستم صوتی و تصویری',
+  WIFI: 'اینترنت وای‌فای',
+  FOOD: 'پذیرایی',
+};
+
+export async function crawlSnappTripTrain(params: {
+  origin: string;
+  destination: string;
+  departureDate: string;
+  passengers?: number;
+}): Promise<CrawledTransportTrip[]> {
+  const originEn = SNAPPTRIP_TRAIN_STATIONS[params.origin.trim()];
+  const destEn = SNAPPTRIP_TRAIN_STATIONS[params.destination.trim()];
+  if (!originEn || !destEn) return [];
+
+  const date = normalizeDate(params.departureDate);
+  const count = Math.max(1, params.passengers ?? 1);
+
+  const res = await fetchJsonWithTimeout<{
+    solutions?: { solutions?: Array<Record<string, unknown>> };
+  }>(
+    'https://train.snapptrip.com/listing/v2/search',
+    {
+      method: 'POST',
+      headers: SNAPPTRIP_HEADERS,
+      body: JSON.stringify({
+        origin: originEn,
+        destination: destEn,
+        moveDate: date,
+        adultCount: count,
+        childCount: 0,
+        infantCount: 0,
+        ticketType: 'NORMAL',
+        isExclusive: false,
+      }),
+    },
+    9000,
+  );
+
+  const list = res?.solutions?.solutions ?? [];
+  const bookingUrl = `https://www.snapptrip.com/train-ticket/${originEn}/${destEn}?departDate=${date}&adults=${count}`;
+
+  return list
+    .map((t, idx): CrawledTransportTrip | null => {
+      const pricing = (t.pricing ?? {}) as Record<string, unknown>;
+      const adultPricing = (pricing.adult ?? {}) as Record<string, unknown>;
+      const rial = Number(
+        adultPricing.finalPrice ?? adultPricing.ticketPrice ?? pricing.totalPayablePrice ?? 0,
+      );
+      if (rial <= 0) return null;
+
+      const priceToman = Math.round(rial / 10);
+      const departureIso = String(t.departureDateTime ?? `${date}T00:00:00`);
+      const arrivalDisplay = String(t.arrivalTime ?? '').slice(0, 5);
+      const durationMin = Number(t.duration ?? 0);
+
+      const features: string[] = [];
+      if (t.wagonName) features.push(String(t.wagonName).trim());
+      if (t.isCompartment && t.compartmentCapacity) {
+        features.push(`کوپه ${String(t.compartmentCapacity)} نفره`);
+      }
+      const rawFeatures = (t.features as string[] | undefined) ?? [];
+      for (const f of rawFeatures) {
+        if (TRAIN_FEATURE_FA[f]) features.push(TRAIN_FEATURE_FA[f]);
+      }
+
+      return {
+        _id: stableNumericId(
+          `snapptrip-train-${String(t.trainNumber ?? idx)}-${departureIso}-${priceToman}-${idx}`,
+        ),
+        transport_type: 'train',
+        company: String(t.trainCompany || 'قطار مسافری'),
+        logo: '',
+        trip_number: `قطار ${String(t.trainNumber ?? '')}`.trim(),
+        origin: String(t.originName || params.origin),
+        destination: String(t.destinationName || params.destination),
+        departure_time: departureIso,
+        arrival_time: arrivalDisplay || departureIso,
+        duration: durationMin > 0 ? formatDurationMinutes(durationMin) : 'مسیر ریلی',
+        price: priceToman,
+        available_seats: Number(t.seatsRemaining ?? 0),
+        features: features.slice(0, 4),
+        provider_name: 'اسنپ‌تریپ',
+        provider_slug: 'snapptrip',
+        booking_url: bookingUrl,
+      };
+    })
+    .filter((x): x is CrawledTransportTrip => x !== null)
+    .slice(0, 35);
+}
+
+// ─── 9. SnappTrip Hotels / Stays Crawler ────────────────────────────────────
+
+export const SNAPPTRIP_HOTEL_CITIES: Record<
+  string,
+  { id: number; faUrl: string; label: string }
+> = {
+  mashhad: { id: 6497, faUrl: 'مشهد', label: 'مشهد' },
+  kish: { id: 6918, faUrl: 'کیش', label: 'کیش' },
+  tehran: { id: 6433, faUrl: 'تهران', label: 'تهران' },
+  shiraz: { id: 6640, faUrl: 'شیراز', label: 'شیراز' },
+  isfahan: { id: 6326, faUrl: 'اصفهان', label: 'اصفهان' },
+  rasht: { id: 6814, faUrl: 'رشت', label: 'رشت' },
+  tabriz: { id: 6220, faUrl: 'تبریز', label: 'تبریز' },
+  qeshm: { id: 6931, faUrl: 'قشم', label: 'قشم' },
+  yazd: { id: 6969, faUrl: 'یزد', label: 'یزد' },
+  ramsar: { id: 6857, faUrl: 'رامسر', label: 'رامسر' },
+  chalus: { id: 6864, faUrl: 'چالوس', label: 'چالوس' },
+  sari: { id: 6870, faUrl: 'ساری', label: 'ساری' },
+  bandar_abbas: { id: 6926, faUrl: 'بندر-عباس', label: 'بندرعباس' },
+  kerman: { id: 6713, faUrl: 'کرمان', label: 'کرمان' },
+};
+
+function resolveSnappTripCityKey(cityInput: string): string {
+  const normalized = cityInput.trim().toLowerCase();
+  if (SNAPPTRIP_HOTEL_CITIES[normalized]) return normalized;
+  for (const [key, info] of Object.entries(SNAPPTRIP_HOTEL_CITIES)) {
+    if (info.label === cityInput.trim()) return key;
+  }
+  return 'mashhad';
+}
+
+export async function crawlSnappTripStays(
+  cityKey = 'mashhad',
+  limit = 16,
+  options?: { checkIn?: string; checkOut?: string; guests?: number; page?: number },
+): Promise<{ items: CrawledStay[]; hasMore: boolean }> {
+  const resolvedKey = resolveSnappTripCityKey(cityKey);
+  const cityInfo = SNAPPTRIP_HOTEL_CITIES[resolvedKey] ?? SNAPPTRIP_HOTEL_CITIES.mashhad;
+  const page = Math.max(1, options?.page ?? 1);
+  const checkIn = normalizeDate(options?.checkIn);
+  const checkOut =
+    options?.checkOut && /^\d{4}-\d{2}-\d{2}$/.test(options.checkOut) && options.checkOut > checkIn
+      ? options.checkOut
+      : new Date(new Date(checkIn).getTime() + 86400000).toISOString().slice(0, 10);
+
+  const nights = Math.max(
+    1,
+    Math.round((new Date(checkOut).getTime() - new Date(checkIn).getTime()) / 86400000),
+  );
+
+  const url = `https://hapi.snapptrip.com/hotel/api/v2/search-city?token=Jek&city_id=${cityInfo.id}&checkin=${checkIn}&checkout=${checkOut}&page=${page}&limit=${limit}`;
+
+  const res = await fetchJsonWithTimeout<{
+    success?: boolean;
+    total_pages?: number;
+    page?: number;
+    data?: Array<Record<string, unknown>>;
+  }>(url, { headers: SNAPPTRIP_HEADERS }, 9000);
+
+  const list = res?.data ?? [];
+  const totalPages = Number(res?.total_pages ?? 1);
+
+  const items = list
+    .map((h): CrawledStay | null => {
+      const idNum = Number(h.id ?? 0);
+      if (!idNum) return null;
+      const priceToman = Math.round(Number(h.price_off ?? h.price ?? 0));
+      if (priceToman <= 0) return null;
+
+      const cover = (h.cover_media ?? {}) as Record<string, unknown>;
+      const mediaPath = String(cover.media || '');
+      const image = mediaPath
+        ? mediaPath.startsWith('http')
+          ? mediaPath
+          : `https://store.snapptrip.com${mediaPath.replace(/^\/domestic-hotel\//, '/domestic-hotel/350x350/')}`
+        : '/kish.webp';
+
+      const reviews = (h.reviews ?? {}) as Record<string, unknown>;
+      const ratingRaw = Number(reviews.ptp_ratings ?? h.stars ?? 0);
+      const rating = Number.isFinite(ratingRaw) ? Math.round(ratingRaw * 10) / 10 : 0;
+      const reviewsCount = Number(reviews.ptp_reviews ?? 0) || 0;
+
+      const accType = String(h.accommodation_type || 'هتل').trim();
+      const rawTitle = String(h.title || 'هتل').trim();
+      const fullName = rawTitle.startsWith(accType) ? rawTitle : `${accType} ${rawTitle}`;
+      const hotelSlug = String(h.fa_url || h.url || '');
+      const bookingUrl = hotelSlug
+        ? `https://www.snapptrip.com/${encodeURIComponent('رزرو-هتل')}/${encodeURIComponent(cityInfo.faUrl)}/${encodeURIComponent(hotelSlug)}?date_from=${checkIn}&nights=${nights}`
+        : `https://www.snapptrip.com/${encodeURIComponent('رزرو-هتل')}/${encodeURIComponent(cityInfo.faUrl)}?date_from=${checkIn}&nights=${nights}`;
+
+      return {
+        id: `st-${idNum}`,
+        code: idNum,
+        name: fullName,
+        city: String(h.city_title || cityInfo.label),
+        province: '',
+        pricePerNight: priceToman,
+        rating,
+        reviewsCount,
+        image,
+        type: String(h.accommodation_title || 'hotel').toLowerCase(),
+        typeLabel: accType || 'هتل',
+        capacity: Math.max(1, options?.guests ?? 2),
+        providerName: 'اسنپ‌تریپ',
+        providerSlug: 'snapptrip',
+        bookingUrl,
+      };
+    })
+    .filter((x): x is CrawledStay => x !== null);
+
+  return {
+    items,
+    hasMore: page < totalPages && list.length > 0,
+  };
+}
+
+// ─── 10. FlyToday Flights & Trains Crawler ──────────────────────────────────
+
+let cachedFlyTodayApiBase: { url: string; expiresAt: number } | null = null;
+
+async function resolveFlyTodayApiBase(): Promise<string> {
+  const envBase = process.env.FLYTODAY_API_BASE?.trim();
+  if (envBase) return envBase.replace(/\/$/, '');
+
+  const now = Date.now();
+  if (cachedFlyTodayApiBase && cachedFlyTodayApiBase.expiresAt > now) {
+    return cachedFlyTodayApiBase.url;
+  }
+
+  let resolved = 'https://api.flytoday.ir/api';
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    try {
+      const res = await fetch('https://www.flytoday.ir/', {
+        headers: { 'User-Agent': REQUEST_HEADERS['User-Agent'] },
+        signal: controller.signal,
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const html = await res.text();
+        const match = html.match(/baseURL\\?":\\?"(https?:\/\/[^"\\]+)\\?"/);
+        if (match?.[1]) {
+          resolved = match[1].replace(/\/$/, '');
+        }
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch {
+    // Fallback to default FlyToday API host
+  }
+
+  cachedFlyTodayApiBase = { url: resolved, expiresAt: now + 10 * 60 * 1000 };
+  return resolved;
+}
+
+const FLYTODAY_HEADERS: Record<string, string> = {
+  Origin: 'https://www.flytoday.ir',
+  Referer: 'https://www.flytoday.ir/',
+  'Accept-Language': 'fa-IR',
+};
+
+export async function crawlFlyTodayFlights(params: {
+  origin: string;
+  destination: string;
+  departureDate: string;
+  passengers?: number;
+  flightClass?: string;
+}): Promise<CrawledFlight[]> {
+  const origin = params.origin.toUpperCase();
+  const destination = params.destination.toUpperCase();
+  const date = normalizeDate(params.departureDate);
+  const adult = Math.max(1, params.passengers ?? 1);
+  const domestic = isDomesticRoute(origin, destination);
+  const reqOrigin = !domestic && origin === 'THR' ? 'IKA' : origin;
+  const reqDest = !domestic && destination === 'THR' ? 'IKA' : destination;
+
+  const cabinCode =
+    params.flightClass === 'business' ? 'C' : params.flightClass === 'first' ? 'F' : 'Y';
+  const baseUrl = await resolveFlyTodayApiBase();
+
+  const res = await fetchJsonWithTimeout<{
+    pricedItineraries?: Array<Record<string, unknown>>;
+    result?: { pricedItineraries?: Array<Record<string, unknown>> };
+  }>(
+    `${baseUrl}/V3/flight/search`,
+    {
+      method: 'POST',
+      headers: FLYTODAY_HEADERS,
+      body: JSON.stringify({
+        pricingSourceType: 0,
+        adultCount: adult,
+        childCount: 0,
+        infantCount: 0,
+        travelPreference: {
+          cabinType: cabinCode,
+          maxStopsQuantity: 'All',
+          airTripType: 'OneWay',
+        },
+        originDestinationInformations: [
+          {
+            departureDateTime: date,
+            destinationLocationCode: reqDest,
+            destinationType: 1,
+            originLocationCode: reqOrigin,
+            originType: 1,
+          },
+        ],
+        isJalali: false,
+      }),
+    },
+    5500,
+  );
+
+  const itineraries = res?.pricedItineraries ?? res?.result?.pricedItineraries ?? [];
+  const bookingUrl = `https://www.flytoday.ir/flight/search?departure=${reqOrigin},1&arrival=${reqDest},1&departureDate=${date}&adt=${adult}&chd=0&inf=0&cabin=1&isDomestic=${domestic}`;
+
+  return itineraries
+    .slice(0, 35)
+    .map((it, idx): CrawledFlight | null => {
+      const odo =
+        (it.originDestinationOptions as Array<Record<string, unknown>> | undefined) ?? [];
+      const segments =
+        (odo[0]?.flightSegments as Array<Record<string, unknown>> | undefined) ?? [];
+      const firstSeg = segments[0];
+      const lastSeg = segments[segments.length - 1] ?? firstSeg;
+      if (!firstSeg) return null;
+
+      const pricingInfo = (it.airItineraryPricingInfo ?? {}) as Record<string, unknown>;
+      const itinTotal = (pricingInfo.itinTotalFare ?? {}) as Record<string, unknown>;
+      const totalRial = Number(itinTotal.totalFare ?? itinTotal.baseFare ?? 0);
+      if (totalRial <= 0) return null;
+
+      const priceToman = Math.round(totalRial / 10);
+      const seats = Number(firstSeg.seatsRemaining ?? 4);
+      if (seats <= 0) return null;
+
+      const airlineCode = String(
+        firstSeg.marketingAirlineCode || it.validatingAirlineCode || '',
+      );
+      const airlineName = String(
+        firstSeg.marketingAirlineNamePersian ||
+          firstSeg.marketingAirlineName ||
+          airlineCode ||
+          'ایرلاین',
+      );
+      const leave = String(firstSeg.departureDateTime ?? `${date}T00:00:00`);
+      const arrive = String(lastSeg.arrivalDateTime ?? leave);
+      const stops = Math.max(0, segments.length - 1);
+      const flightNo = `${airlineCode}-${String(firstSeg.flightNumber ?? '')}`.replace(
+        /^-|-$/g,
+        '',
+      );
+
+      const features: string[] = [];
+      features.push(it.isCharter ? 'چارتری' : 'سیستمی');
+      features.push(stops === 0 ? 'پرواز مستقیم' : `${stops} توقف`);
+      if (firstSeg.baggage) features.push(`بار ${String(firstSeg.baggage)}`);
+
+      return {
+        _id: stableNumericId(
+          `flytoday-flight-${String(it.fareSourceCode ?? flightNo)}-${leave}-${priceToman}-${idx}`,
+        ),
+        airline: airlineName,
+        logo: airlineCode ? `https://cdn-a.flytoday.ir/airlines/${airlineCode}.png` : '',
+        flight_number: flightNo || 'پرواز',
+        origin: String(firstSeg.departureAirportLocationCode || reqOrigin),
+        destination: String(lastSeg.arrivalAirportLocationCode || reqDest),
+        departure_time: leave,
+        arrival_time: arrive,
+        duration: formatDurationMinutes(
+          Number(odo[0]?.journeyDurationPerMinute ?? diffIsoMinutes(leave, arrive)),
+        ),
+        price: priceToman,
+        available_seats: seats,
+        stops,
+        flight_class:
+          cabinCode === 'C' ? 'business' : cabinCode === 'F' ? 'first' : 'economy',
+        features: features.slice(0, 4),
+        provider_name: 'فلای‌تودی',
+        provider_slug: 'flytoday',
+        booking_url: bookingUrl,
+      };
+    })
+    .filter((x): x is CrawledFlight => x !== null);
+}
+
+export async function crawlFlyTodayTrain(params: {
+  origin: string;
+  destination: string;
+  departureDate: string;
+  passengers?: number;
+}): Promise<CrawledTransportTrip[]> {
+  const originCode = TRAIN_STATION_CODES[params.origin.trim()];
+  const destCode = TRAIN_STATION_CODES[params.destination.trim()];
+  if (!originCode || !destCode) return [];
+
+  const date = normalizeDate(params.departureDate);
+  const count = Math.max(1, params.passengers ?? 1);
+  const baseUrl = await resolveFlyTodayApiBase();
+
+  const res = await fetchJsonWithTimeout<{
+    trains?: Array<Record<string, unknown>>;
+    departing?: Array<Record<string, unknown>>;
+    result?: {
+      trains?: Array<Record<string, unknown>>;
+      departing?: Array<Record<string, unknown>>;
+    };
+  }>(
+    `${baseUrl}/V2/DomesticRails/Search`,
+    {
+      method: 'POST',
+      headers: FLYTODAY_HEADERS,
+      body: JSON.stringify({
+        originStationCode: originCode,
+        destinationStationCode: destCode,
+        departureDate: date,
+        adultCount: count,
+        childCount: 0,
+        infantCount: 0,
+        ticketType: 1,
+        isExclusive: false,
+      }),
+    },
+    5500,
+  );
+
+  const list =
+    res?.trains ?? res?.departing ?? res?.result?.trains ?? res?.result?.departing ?? [];
+  const bookingUrl = `https://www.flytoday.ir/train/search?departure=${originCode}&arrival=${destCode}&departureDate=${date}&adt=${count}&chd=0&inf=0&ticketType=1`;
+
+  return list
+    .map((t, idx): CrawledTransportTrip | null => {
+      const rial = Number(t.fullPrice ?? t.cost ?? t.price ?? 0);
+      if (rial <= 0) return null;
+
+      const priceToman = Math.round(rial / 10);
+      const departureIso = String(t.departureDateTime ?? t.moveDateTime ?? `${date}T00:00:00`);
+      const arrivalDisplay = String(t.timeOfArrival ?? t.arrivalTime ?? '').slice(0, 5);
+      const features: string[] = [];
+      if (t.wagonName) features.push(String(t.wagonName).trim());
+      if (t.compartmentCapacity) features.push(`کوپه ${String(t.compartmentCapacity)} نفره`);
+
+      return {
+        _id: stableNumericId(
+          `flytoday-train-${String(t.trainNumber ?? idx)}-${departureIso}-${priceToman}-${idx}`,
+        ),
+        transport_type: 'train',
+        company: String(t.companyName || t.carrierName || 'قطار مسافری'),
+        logo: '',
+        trip_number: `قطار ${String(t.trainNumber ?? '')}`.trim(),
+        origin: params.origin,
+        destination: params.destination,
+        departure_time: departureIso,
+        arrival_time: arrivalDisplay || departureIso,
+        duration: 'مسیر ریلی',
+        price: priceToman,
+        available_seats: Number(t.counting ?? t.seat ?? t.availableSeats ?? 0),
+        features: features.slice(0, 4),
+        provider_name: 'فلای‌تودی',
+        provider_slug: 'flytoday',
+        booking_url: bookingUrl,
+      };
+    })
+    .filter((x): x is CrawledTransportTrip => x !== null)
+    .slice(0, 35);
 }

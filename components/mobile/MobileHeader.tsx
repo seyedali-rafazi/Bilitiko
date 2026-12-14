@@ -26,7 +26,7 @@ export default function MobileHeader({ isLoggedIn, title }: MobileHeaderProps) {
   return (
     <>
       <header className="lg:hidden sticky top-0 z-50 bg-white border-b border-neutral-gray2">
-        <div className="flex items-center justify-between gap-2 h-14 px-3.5">
+        <div className="relative flex items-center justify-between gap-2 h-14 px-3.5">
           <button
             onClick={() => setMenuOpen(true)}
             aria-label="منو"
@@ -35,15 +35,17 @@ export default function MobileHeader({ isLoggedIn, title }: MobileHeaderProps) {
             <MenuIcon className="text-neutral-gray8 w-5 h-5" />
           </button>
 
-          <div className="min-w-0 flex-1 flex justify-center">
-            {title ? (
+          {title ? (
+            <div className="min-w-0 flex-1 flex justify-center">
               <span className="font-bold text-neutral-gray8 text-sm truncate">
                 {title}
               </span>
-            ) : (
+            </div>
+          ) : (
+            <div className="absolute left-1/2 -translate-x-1/2 flex items-center justify-center">
               <Logo size="sm" />
-            )}
-          </div>
+            </div>
+          )}
 
           <div className="shrink-0 flex items-center justify-end">
             {loggedIn ? (
@@ -67,11 +69,10 @@ export default function MobileHeader({ isLoggedIn, title }: MobileHeaderProps) {
               <Link
                 href="/login"
                 className={clsx(
-                  'inline-flex items-center justify-center gap-1.5 sm:gap-2 h-9 px-3 sm:px-3.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-medium whitespace-nowrap shadow-sm transition-colors',
+                  'inline-flex items-center justify-center h-9 px-3 sm:px-3.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-medium whitespace-nowrap shadow-sm transition-colors',
                   isAuthPage && 'ring-2 ring-primary/25'
                 )}
               >
-                <UserIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                 <span>ورود / ثبت نام</span>
               </Link>
             )}

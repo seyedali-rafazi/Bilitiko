@@ -1,19 +1,39 @@
 'use client';
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { ExternalLink, MapPin, Star, Users, SlidersHorizontal, RotateCcw } from 'lucide-react';
+import { ExternalLink, Loader2, MapPin, Star, Users } from 'lucide-react';
 import { format as formatJalali } from 'date-fns-jalali';
 import PageLayout from '@/components/layout/PageLayout';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ProviderBadge from '@/components/shared/ProviderBadge';
+import HotelToolbar, {
+  HOTEL_SORT_OPTIONS,
+  type HotelSortOption,
+} from '@/components/hotel/HotelToolbar';
+import HotelFiltersSidebar from '@/components/hotel/HotelFiltersSidebar';
 import { HotelIcon } from '@/components/icons/BilitikoIcons';
 import { HOTEL_CITIES } from '@/lib/constants';
 import { toPersianNum } from '@/lib/utils';
 import type { CrawledStay } from '@/lib/crawler/providers';
 
-type SortOption = 'cheapest' | 'expensive' | 'rating' | 'reviews';
+interface PaginatedStaysResponse {
+  items: CrawledStay[];
+  page: number;
+  hasMore: boolean;
+}
+
+const PAGE_LIMIT = 20;
+
+function sortStays(items: CrawledStay[], sortOption: HotelSortOption): CrawledStay[] {
+  const list = [...items];
+  if (sortOption === 'cheapest') list.sort((a, b) => a.pricePerNight - b.pricePerNight);
+  if (sortOption === 'expensive') list.sort((a, b) => b.pricePerNight - a.pricePerNight);
+  if (sortOption === 'rating') list.sort((a, b) => b.rating - a.rating);
+  if (sortOption === 'reviews') list.sort((a, b) => b.reviewsCount - a.reviewsCount);
+  return list;
+}
 
 function calcNights(checkIn: string | null, checkOut: string | null): number {
   if (!checkIn || !checkOut) return 1;
@@ -42,11 +62,27 @@ function HotelResultsContent() {
 
   const [stays, setStays] = useState<CrawledStay[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [page, setPage] = useState(1);
   const [error, setError] = useState('');
-  const [sort, setSort] = useState<SortOption>('cheapest');
+
+  const [sort, setSort] = useState<HotelSortOption>('cheapest');
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [selectedProviders, setSelectedProviders] = useState<string[]>([]);
   const [minRating, setMinRating] = useState<number>(0);
   const [maxPrice, setMaxPrice] = useState<number>(Infinity);
+  const [priceManuallySet, setPriceManuallySet] = useState(false);
+
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
+  const fetchingPageRef = useRef<number | null>(null);
+  const sortRef = useRef<HotelSortOption>(sort);
+
+  const handleSortChange = useCallback((nextSort: HotelSortOption) => {
+    setSort(nextSort);
+    sortRef.current = nextSort;
+    setStays((prev) => sortStays(prev, nextSort));
+  }, []);
 
   const cityInfo = useMemo(
     () => HOTEL_CITIES.find((c) => c.code === cityParam) ?? HOTEL_CITIES[0],
@@ -54,22 +90,39 @@ function HotelResultsContent() {
   );
   const nights = useMemo(() => calcNights(checkIn, checkOut), [checkIn, checkOut]);
 
+  const buildQueryString = useCallback(
+    (targetPage: number) => {
+      const qs = new URLSearchParams({
+        city: cityParam,
+        limit: String(PAGE_LIMIT),
+        page: String(targetPage),
+        guests: String(guests),
+        paginated: '1',
+      });
+      if (checkIn) qs.set('checkIn', checkIn);
+      if (checkOut) qs.set('checkOut', checkOut);
+      return qs.toString();
+    },
+    [cityParam, checkIn, checkOut, guests],
+  );
+
+  // Initial page load when search params change
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setLoadingMore(false);
     setError('');
+    setStays([]);
+    setPage(1);
+    setHasMore(true);
     setSelectedTypes([]);
+    setSelectedProviders([]);
     setMinRating(0);
+    setMaxPrice(Infinity);
+    setPriceManuallySet(false);
+    fetchingPageRef.current = 1;
 
-    const qs = new URLSearchParams({
-      city: cityParam,
-      limit: '24',
-      guests: String(guests),
-    });
-    if (checkIn) qs.set('checkIn', checkIn);
-    if (checkOut) qs.set('checkOut', checkOut);
-
-    fetch(`/api/crawl/stays?${qs.toString()}`, { cache: 'no-store' })
+    fetch(`/api/crawl/stays?${buildQueryString(1)}`, { cache: 'no-store' })
       .then(async (res) => {
         if (!res.ok) {
           let msg = 'خطا در دریافت اطلاعات زنده هتل‌ها';
@@ -81,13 +134,16 @@ function HotelResultsContent() {
           }
           throw new Error(msg);
         }
-        return (await res.json()) as CrawledStay[];
+        return (await res.json()) as PaginatedStaysResponse;
       })
       .then((data) => {
         if (cancelled) return;
-        setStays(data);
-        if (data.length > 0) {
-          setMaxPrice(Math.max(...data.map((s) => s.pricePerNight)));
+        const items = Array.isArray(data?.items) ? data.items : [];
+        setStays(sortStays(items, sortRef.current));
+        setPage(1);
+        setHasMore(Boolean(data?.hasMore));
+        if (items.length > 0) {
+          setMaxPrice(Math.max(...items.map((s) => s.pricePerNight)));
         } else {
           setMaxPrice(Infinity);
         }
@@ -95,16 +151,87 @@ function HotelResultsContent() {
       .catch((err: unknown) => {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : 'خطا در دریافت اطلاعات');
+          setHasMore(false);
         }
       })
       .finally(() => {
+        fetchingPageRef.current = null;
         if (!cancelled) setLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [cityParam, checkIn, checkOut, guests]);
+  }, [buildQueryString]);
+
+  const loadNextPage = useCallback(async () => {
+    const nextPage = page + 1;
+    if (loading || loadingMore || !hasMore || fetchingPageRef.current === nextPage) {
+      return;
+    }
+
+    fetchingPageRef.current = nextPage;
+    setLoadingMore(true);
+
+    try {
+      const res = await fetch(`/api/crawl/stays?${buildQueryString(nextPage)}`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        setHasMore(false);
+        return;
+      }
+      const data = (await res.json()) as PaginatedStaysResponse;
+      const incoming = Array.isArray(data?.items) ? data.items : [];
+
+      if (incoming.length === 0) {
+        setHasMore(false);
+        return;
+      }
+
+      setStays((prev) => {
+        const existingIds = new Set(prev.map((s) => s.id));
+        const fresh = incoming.filter((s) => !existingIds.has(s.id));
+        if (fresh.length === 0) {
+          setHasMore(false);
+          return prev;
+        }
+        // Sort only the newly fetched batch and append to the bottom so
+        // previously viewed items stay in place and new items appear right below.
+        const sortedFresh = sortStays(fresh, sortRef.current);
+        const merged = [...prev, ...sortedFresh];
+        if (!priceManuallySet) {
+          setMaxPrice(Math.max(...merged.map((s) => s.pricePerNight)));
+        }
+        return merged;
+      });
+      setPage(nextPage);
+      setHasMore(Boolean(data?.hasMore));
+    } catch {
+      // Keep existing results; allow retry on next scroll or button click
+    } finally {
+      fetchingPageRef.current = null;
+      setLoadingMore(false);
+    }
+  }, [page, loading, loadingMore, hasMore, buildQueryString, priceManuallySet]);
+
+  // Infinite scroll IntersectionObserver
+  useEffect(() => {
+    const sentinel = loadMoreRef.current;
+    if (!sentinel || !hasMore || loading) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          void loadNextPage();
+        }
+      },
+      { rootMargin: '260px 0px' },
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasMore, loading, loadNextPage]);
 
   const priceBounds = useMemo(() => {
     if (stays.length === 0) return { min: 0, max: 0 };
@@ -121,10 +248,38 @@ function HotelResultsContent() {
     return Array.from(map.entries()).map(([label, count]) => ({ label, count }));
   }, [stays]);
 
+  const availableProviders = useMemo(() => {
+    const map = new Map<string, { slug: string; name: string; count: number }>();
+    for (const s of stays) {
+      const existing = map.get(s.providerSlug);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(s.providerSlug, {
+          slug: s.providerSlug,
+          name: s.providerName,
+          count: 1,
+        });
+      }
+    }
+    return Array.from(map.values());
+  }, [stays]);
+
   const toggleType = (label: string) => {
     setSelectedTypes((prev) =>
       prev.includes(label) ? prev.filter((t) => t !== label) : [...prev, label],
     );
+  };
+
+  const toggleProvider = (slug: string) => {
+    setSelectedProviders((prev) =>
+      prev.includes(slug) ? prev.filter((p) => p !== slug) : [...prev, slug],
+    );
+  };
+
+  const handleMaxPriceChange = (value: number) => {
+    setMaxPrice(value);
+    setPriceManuallySet(value < priceBounds.max);
   };
 
   const filteredStays = useMemo(() => {
@@ -141,6 +296,10 @@ function HotelResultsContent() {
       list = list.filter((s) => selectedTypes.includes(s.typeLabel || 'اقامتگاه'));
     }
 
+    if (selectedProviders.length > 0) {
+      list = list.filter((s) => selectedProviders.includes(s.providerSlug));
+    }
+
     if (minRating > 0) {
       list = list.filter((s) => s.rating >= minRating);
     }
@@ -149,13 +308,8 @@ function HotelResultsContent() {
       list = list.filter((s) => s.pricePerNight <= maxPrice);
     }
 
-    if (sort === 'cheapest') list.sort((a, b) => a.pricePerNight - b.pricePerNight);
-    if (sort === 'expensive') list.sort((a, b) => b.pricePerNight - a.pricePerNight);
-    if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
-    if (sort === 'reviews') list.sort((a, b) => b.reviewsCount - a.reviewsCount);
-
     return list;
-  }, [stays, stayTypeParam, selectedTypes, minRating, maxPrice, sort]);
+  }, [stays, stayTypeParam, selectedTypes, selectedProviders, minRating, maxPrice]);
 
   const switchCity = (nextCity: string) => {
     const qs = new URLSearchParams(searchParams.toString());
@@ -165,8 +319,34 @@ function HotelResultsContent() {
 
   const resetFilters = () => {
     setSelectedTypes([]);
+    setSelectedProviders([]);
     setMinRating(0);
     setMaxPrice(priceBounds.max || Infinity);
+    setPriceManuallySet(false);
+  };
+
+  const activeFilterCount =
+    selectedTypes.length +
+    selectedProviders.length +
+    (minRating > 0 ? 1 : 0) +
+    (priceManuallySet ? 1 : 0);
+
+  const filterProps = {
+    totalCount: stays.length,
+    filteredCount: filteredStays.length,
+    priceBounds,
+    maxPrice,
+    onMaxPriceChange: handleMaxPriceChange,
+    availableTypes,
+    selectedTypes,
+    onToggleType: toggleType,
+    availableProviders,
+    selectedProviders,
+    onToggleProvider: toggleProvider,
+    minRating,
+    onMinRatingChange: setMinRating,
+    onResetFilters: resetFilters,
+    hasActiveFilters: activeFilterCount > 0,
   };
 
   if (loading) {
@@ -181,7 +361,7 @@ function HotelResultsContent() {
     <PageLayout showFooter={false} mobileTitle={`هتل‌های ${cityInfo.name}`}>
       <div className="container mx-auto px-4 py-4 lg:py-8 max-w-[1224px]">
         {/* Search Summary */}
-        <div className="bg-white border border-neutral-gray2 rounded-xl search-box-shadow p-4 lg:p-6 mb-6">
+        <div className="bg-white border border-neutral-gray2 rounded-xl search-box-shadow p-4 lg:p-6 mb-4 lg:mb-6">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-primary-tint1 border border-primary-tint5/80 text-primary-blue flex items-center justify-center shrink-0">
@@ -234,7 +414,7 @@ function HotelResultsContent() {
         </div>
 
         {/* Quick City Switcher */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6 scrollbar-hide">
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-2 lg:mb-6 scrollbar-hide">
           {HOTEL_CITIES.slice(0, 10).map((c) => (
             <button
               key={c.code}
@@ -251,130 +431,31 @@ function HotelResultsContent() {
           ))}
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-6">
-          {/* Sidebar Filters */}
-          <aside className="lg:w-72 shrink-0">
-            <div className="bg-white border border-neutral-gray2 rounded-xl p-5 space-y-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto lg:overscroll-contain filter-scrollbar">
-              <div className="flex items-center justify-between pb-3 border-b border-neutral-gray2">
-                <div className="flex items-center gap-2 font-bold text-neutral-gray8 text-sm">
-                  <SlidersHorizontal className="w-4 h-4 text-primary-blue" />
-                  <span>فیلترها</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="inline-flex items-center gap-1 text-xs text-primary-blue hover:underline"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>بازنشانی</span>
-                </button>
-              </div>
+        {/* Mobile Toolbar with Bottom Sheets (matches Flights/Train/Bus pages) */}
+        <HotelToolbar
+          sort={sort}
+          onSortChange={handleSortChange}
+          activeFilterCount={activeFilterCount}
+          {...filterProps}
+        />
 
-              {/* Price Filter */}
-              {priceBounds.max > priceBounds.min && (
-                <div>
-                  <div className="flex items-center justify-between text-xs font-semibold text-neutral-gray8 mb-2">
-                    <span>حداکثر قیمت هر شب</span>
-                    <span className="text-primary-blue">
-                      {Math.min(maxPrice, priceBounds.max).toLocaleString('fa-IR')} تومان
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={priceBounds.min}
-                    max={priceBounds.max}
-                    step={100000}
-                    value={Math.min(maxPrice, priceBounds.max)}
-                    onChange={(e) => setMaxPrice(Number(e.target.value))}
-                    className="w-full accent-primary-blue cursor-pointer"
-                  />
-                  <div className="flex justify-between text-[11px] text-neutral-gray6 mt-1">
-                    <span>{priceBounds.min.toLocaleString('fa-IR')}</span>
-                    <span>{priceBounds.max.toLocaleString('fa-IR')}</span>
-                  </div>
-                </div>
-              )}
-
-              {/* Stay Types */}
-              {availableTypes.length > 0 && (
-                <div>
-                  <h3 className="text-xs font-semibold text-neutral-gray8 mb-3">
-                    نوع اقامتگاه
-                  </h3>
-                  <div className="space-y-2">
-                    {availableTypes.map(({ label, count }) => (
-                      <label
-                        key={label}
-                        className="flex items-center justify-between text-sm text-neutral-gray7 cursor-pointer"
-                      >
-                        <span className="flex items-center gap-2">
-                          <input
-                            type="checkbox"
-                            checked={selectedTypes.includes(label)}
-                            onChange={() => toggleType(label)}
-                            className="rounded border-neutral-gray3 text-primary-blue focus:ring-primary-blue"
-                          />
-                          <span>{label}</span>
-                        </span>
-                        <span className="text-xs text-neutral-gray5">
-                          ({toPersianNum(count)})
-                        </span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Minimum Rating */}
-              <div>
-                <h3 className="text-xs font-semibold text-neutral-gray8 mb-3">
-                  حداقل امتیاز مهمانان
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    { value: 0, label: 'همه' },
-                    { value: 3.5, label: '۳.۵+' },
-                    { value: 4, label: '۴+' },
-                    { value: 4.5, label: '۴.۵+' },
-                  ].map((opt) => (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      onClick={() => setMinRating(opt.value)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-                        minRating === opt.value
-                          ? 'bg-primary-blue text-white border-primary-blue'
-                          : 'bg-white text-neutral-gray7 border-neutral-gray2 hover:border-primary-blue'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </aside>
+        <div className="flex gap-6">
+          {/* Desktop Sidebar Filters */}
+          <HotelFiltersSidebar {...filterProps} />
 
           {/* Main Results Area */}
           <div className="flex-1 min-w-0">
-            {/* Sort Bar */}
-            <div className="bg-white border border-neutral-gray2 rounded-xl p-3 mb-5 flex flex-wrap items-center justify-between gap-3">
+            {/* Desktop Sort Bar */}
+            <div className="hidden lg:flex bg-white border border-neutral-gray2 rounded-xl p-3 mb-5 flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-semibold text-neutral-gray6 ml-1">
                   مرتب‌سازی:
                 </span>
-                {(
-                  [
-                    { id: 'cheapest', label: 'ارزان‌ترین' },
-                    { id: 'expensive', label: 'گران‌ترین' },
-                    { id: 'rating', label: 'بالاترین امتیاز' },
-                    { id: 'reviews', label: 'محبوب‌ترین' },
-                  ] as { id: SortOption; label: string }[]
-                ).map((item) => (
+                {HOTEL_SORT_OPTIONS.map((item) => (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setSort(item.id)}
+                    onClick={() => handleSortChange(item.id)}
                     className={`px-3 py-1.5 rounded-lg text-xs lg:text-sm font-medium transition-colors ${
                       sort === item.id
                         ? 'bg-primary-tint1 text-primary-blue font-bold'
@@ -385,7 +466,15 @@ function HotelResultsContent() {
                   </button>
                 ))}
               </div>
-              <ProviderBadge name="جاباما" slug="jabama" />
+              <div className="flex items-center gap-1.5">
+                {availableProviders.map((p) => (
+                  <ProviderBadge
+                    key={p.slug}
+                    name={p.name}
+                    slug={p.slug as CrawledStay['providerSlug']}
+                  />
+                ))}
+              </div>
             </div>
 
             {error ? (
@@ -418,93 +507,117 @@ function HotelResultsContent() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {filteredStays.map((stay) => (
-                  <article
-                    key={stay.id}
-                    className="bg-white border border-neutral-gray2 rounded-2xl overflow-hidden hover:shadow-lg transition-all flex flex-col"
-                  >
-                    <div className="relative h-48 bg-neutral-gray1 overflow-hidden">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={stay.image}
-                        alt={stay.name}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                      <div className="absolute top-3 right-3 flex items-center gap-2">
-                        <ProviderBadge
-                          name={stay.providerName}
-                          slug={stay.providerSlug}
-                          className="bg-white/95 backdrop-blur-sm"
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {filteredStays.map((stay) => (
+                    <article
+                      key={stay.id}
+                      className="bg-white border border-neutral-gray2 rounded-2xl overflow-hidden hover:shadow-lg transition-all flex flex-col"
+                    >
+                      <div className="relative h-48 bg-neutral-gray1 overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={stay.image}
+                          alt={stay.name}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
                         />
-                        {stay.typeLabel && (
-                          <span className="px-2.5 py-1 rounded-md bg-slate-900/70 backdrop-blur-sm text-white text-[11px] font-medium">
-                            {stay.typeLabel}
-                          </span>
+                        <div className="absolute top-3 right-3 flex items-center gap-2">
+                          <ProviderBadge
+                            name={stay.providerName}
+                            slug={stay.providerSlug}
+                            className="bg-white/95 backdrop-blur-sm"
+                          />
+                          {stay.typeLabel && (
+                            <span className="px-2.5 py-1 rounded-md bg-slate-900/70 backdrop-blur-sm text-white text-[11px] font-medium">
+                              {stay.typeLabel}
+                            </span>
+                          )}
+                        </div>
+                        {stay.rating > 0 && (
+                          <div className="absolute bottom-3 left-3 bg-black/75 text-white text-xs px-2.5 py-1 rounded-lg flex items-center gap-1">
+                            <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                            <span>{stay.rating.toLocaleString('fa-IR')}</span>
+                            {stay.reviewsCount > 0 && (
+                              <span className="text-white/75 text-[11px]">
+                                ({stay.reviewsCount.toLocaleString('fa-IR')} نظر)
+                              </span>
+                            )}
+                          </div>
                         )}
                       </div>
-                      {stay.rating > 0 && (
-                        <div className="absolute bottom-3 left-3 bg-black/75 text-white text-xs px-2.5 py-1 rounded-lg flex items-center gap-1">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                          <span>{stay.rating.toLocaleString('fa-IR')}</span>
-                          {stay.reviewsCount > 0 && (
-                            <span className="text-white/75 text-[11px]">
-                              ({stay.reviewsCount.toLocaleString('fa-IR')} نظر)
-                            </span>
-                          )}
+
+                      <div className="p-4 flex flex-col flex-1">
+                        <h2 className="font-bold text-neutral-gray9 text-base line-clamp-1 mb-2">
+                          {stay.name}
+                        </h2>
+
+                        <div className="flex items-center justify-between text-xs text-neutral-gray6 mb-4">
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 text-primary-blue" />
+                            {stay.city}
+                            {stay.province ? `، ${stay.province}` : ''}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Users className="w-3.5 h-3.5 text-status-success" />
+                            ظرفیت {toPersianNum(stay.capacity)} نفر
+                          </span>
                         </div>
-                      )}
-                    </div>
 
-                    <div className="p-4 flex flex-col flex-1">
-                      <h2 className="font-bold text-neutral-gray9 text-base line-clamp-1 mb-2">
-                        {stay.name}
-                      </h2>
-
-                      <div className="flex items-center justify-between text-xs text-neutral-gray6 mb-4">
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-primary-blue" />
-                          {stay.city}
-                          {stay.province ? `، ${stay.province}` : ''}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Users className="w-3.5 h-3.5 text-status-success" />
-                          ظرفیت {toPersianNum(stay.capacity)} نفر
-                        </span>
-                      </div>
-
-                      <div className="mt-auto pt-3 border-t border-neutral-gray2 flex items-center justify-between gap-3">
-                        <div>
-                          <p className="text-[11px] text-neutral-gray6">هر شب از</p>
-                          <p className="text-lg font-bold text-primary-blue">
-                            {stay.pricePerNight.toLocaleString('fa-IR')}{' '}
-                            <span className="text-xs font-normal text-neutral-gray6">
-                              تومان
-                            </span>
-                          </p>
-                          {nights > 1 && (
-                            <p className="text-[11px] text-neutral-gray5">
-                              جمع {toPersianNum(nights)} شب:{' '}
-                              {(stay.pricePerNight * nights).toLocaleString('fa-IR')} تومان
+                        <div className="mt-auto pt-3 border-t border-neutral-gray2 flex items-center justify-between gap-3">
+                          <div>
+                            <p className="text-[11px] text-neutral-gray6">هر شب از</p>
+                            <p className="text-lg font-bold text-primary-blue">
+                              {stay.pricePerNight.toLocaleString('fa-IR')}{' '}
+                              <span className="text-xs font-normal text-neutral-gray6">
+                                تومان
+                              </span>
                             </p>
-                          )}
-                        </div>
+                            {nights > 1 && (
+                              <p className="text-[11px] text-neutral-gray5">
+                                جمع {toPersianNum(nights)} شب:{' '}
+                                {(stay.pricePerNight * nights).toLocaleString('fa-IR')} تومان
+                              </p>
+                            )}
+                          </div>
 
-                        <a
-                          href={stay.bookingUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 bg-primary-blue hover:bg-primary-shade1 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors shrink-0"
-                        >
-                          <span>مشاهده و رزرو</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
+                          <a
+                            href={stay.bookingUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 bg-primary-blue hover:bg-primary-shade1 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors shrink-0"
+                          >
+                            <span>مشاهده و رزرو</span>
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
                       </div>
+                    </article>
+                  ))}
+                </div>
+
+                {/* Infinite Scroll Sentinel & Status */}
+                <div ref={loadMoreRef} className="py-8 flex flex-col items-center justify-center gap-3">
+                  {loadingMore ? (
+                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-neutral-gray2 text-xs font-medium text-neutral-gray7 shadow-sm">
+                      <Loader2 className="w-4 h-4 animate-spin text-primary-blue" />
+                      <span>در حال بارگذاری اقامتگاه‌های بیشتر…</span>
                     </div>
-                  </article>
-                ))}
-              </div>
+                  ) : hasMore ? (
+                    <button
+                      type="button"
+                      onClick={() => void loadNextPage()}
+                      className="px-5 py-2.5 rounded-xl bg-white border border-neutral-gray3 hover:border-primary-blue text-xs font-semibold text-neutral-gray7 hover:text-primary-blue transition-colors"
+                    >
+                      مشاهده اقامتگاه‌های بیشتر
+                    </button>
+                  ) : (
+                    <p className="text-xs text-neutral-gray5">
+                      همه {toPersianNum(stays.length)} اقامتگاه موجود نمایش داده شد
+                    </p>
+                  )}
+                </div>
+              </>
             )}
           </div>
         </div>

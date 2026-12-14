@@ -32,7 +32,7 @@ export interface Flight {
   class: FlightClass;
   features: string[];
   providerName?: string;
-  providerSlug?: 'alibaba' | 'mrbilit' | 'jabama';
+  providerSlug?: 'alibaba' | 'mrbilit' | 'jabama' | 'snapptrip' | 'flytoday';
   bookingUrl?: string;
 }
 
@@ -50,7 +50,7 @@ export interface TransportTrip {
   availableSeats: number;
   features: string[];
   providerName?: string;
-  providerSlug?: 'alibaba' | 'mrbilit' | 'jabama';
+  providerSlug?: 'alibaba' | 'mrbilit' | 'jabama' | 'snapptrip' | 'flytoday';
   bookingUrl?: string;
 }
 

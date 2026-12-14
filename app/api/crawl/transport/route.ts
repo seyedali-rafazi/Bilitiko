@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   crawlAlibabaBus,
   crawlAlibabaTrain,
+  crawlFlyTodayTrain,
+  crawlSnappTripBus,
+  crawlSnappTripTrain,
   type CrawledTransportTrip,
 } from '@/lib/crawler/providers';
 
@@ -31,20 +34,54 @@ async function fetchTransportForKey(
   if (pending) return pending;
 
   const task = (async () => {
-    const trips =
+    const results =
       params.transportType === 'train'
-        ? await crawlAlibabaTrain({
-            origin: params.origin,
-            destination: params.destination,
-            departureDate: params.departureDate,
-            passengers: params.passengers,
-          })
-        : await crawlAlibabaBus({
-            origin: params.origin,
-            destination: params.destination,
-            departureDate: params.departureDate,
-            passengers: params.passengers,
-          });
+        ? await Promise.allSettled([
+            crawlAlibabaTrain({
+              origin: params.origin,
+              destination: params.destination,
+              departureDate: params.departureDate,
+              passengers: params.passengers,
+            }),
+            crawlSnappTripTrain({
+              origin: params.origin,
+              destination: params.destination,
+              departureDate: params.departureDate,
+              passengers: params.passengers,
+            }),
+            crawlFlyTodayTrain({
+              origin: params.origin,
+              destination: params.destination,
+              departureDate: params.departureDate,
+              passengers: params.passengers,
+            }),
+          ])
+        : await Promise.allSettled([
+            crawlAlibabaBus({
+              origin: params.origin,
+              destination: params.destination,
+              departureDate: params.departureDate,
+              passengers: params.passengers,
+            }),
+            crawlSnappTripBus({
+              origin: params.origin,
+              destination: params.destination,
+              departureDate: params.departureDate,
+            }),
+          ]);
+
+    const trips: CrawledTransportTrip[] = [];
+    const seenIds = new Set<number>();
+    for (const res of results) {
+      if (res.status === 'fulfilled' && Array.isArray(res.value)) {
+        for (const item of res.value) {
+          let id = item._id;
+          while (seenIds.has(id)) id += 1;
+          seenIds.add(id);
+          trips.push(id === item._id ? item : { ...item, _id: id });
+        }
+      }
+    }
 
     trips.sort((a, b) => a.price - b.price);
 
@@ -74,7 +111,7 @@ export async function GET(req: NextRequest) {
   const destination = searchParams.get('destination')?.trim();
   const departureDate = searchParams.get('departure_date') || searchParams.get('departureDate') || '';
   const passengers = Number(searchParams.get('passengers') || '1') || 1;
-  const limit = Math.min(60, Math.max(1, Number(searchParams.get('limit') || '40') || 40));
+  const limit = Math.min(100, Math.max(1, Number(searchParams.get('limit') || '60') || 60));
 
   if (!origin || !destination) {
     return NextResponse.json(

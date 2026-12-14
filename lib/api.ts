@@ -225,7 +225,7 @@ export interface ApiFlight {
   flight_class: string;
   features?: string[];
   provider_name?: string;
-  provider_slug?: "alibaba" | "mrbilit" | "jabama";
+  provider_slug?: "alibaba" | "mrbilit" | "jabama" | "snapptrip" | "flytoday";
   booking_url?: string;
 }
 
@@ -327,7 +327,7 @@ export interface ApiTransportTrip {
   available_seats: number;
   features?: string[];
   provider_name?: string;
-  provider_slug?: "alibaba" | "mrbilit" | "jabama";
+  provider_slug?: "alibaba" | "mrbilit" | "jabama" | "snapptrip" | "flytoday";
   booking_url?: string;
 }
 

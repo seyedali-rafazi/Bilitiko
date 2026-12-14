@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   crawlAlibabaFlights,
+  crawlFlyTodayFlights,
   crawlMrBilitFlights,
+  crawlSnappTripFlights,
   type CrawledFlight,
 } from '@/lib/crawler/providers';
 
@@ -39,6 +41,8 @@ async function fetchFlightsForKey(
         departureDate: params.departureDate,
         passengers: params.passengers,
       }),
+      crawlSnappTripFlights(params),
+      crawlFlyTodayFlights(params),
     ]);
 
     const combined: CrawledFlight[] = [];
@@ -82,7 +86,7 @@ export async function GET(req: NextRequest) {
   const departureDate = searchParams.get('departure_date') || searchParams.get('departureDate') || '';
   const flightClass = searchParams.get('flight_class') || searchParams.get('flightClass') || 'economy';
   const passengers = Number(searchParams.get('passengers') || '1') || 1;
-  const limit = Math.min(80, Math.max(1, Number(searchParams.get('limit') || '50') || 50));
+  const limit = Math.min(120, Math.max(1, Number(searchParams.get('limit') || '80') || 80));
 
   if (!origin || !destination) {
     return NextResponse.json(
