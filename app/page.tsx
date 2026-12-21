@@ -16,7 +16,7 @@ import {
 import StructuredData from '@/components/seo/StructuredData';
 
 export const metadata: Metadata = constructMetadata({
-  title: 'خرید بلیط هواپیما داخلی و خارجی، قطار، اتوبوس و رزرو هتل | بیلیتیکو',
+  title: 'بیلیتیکو | خرید بلیط هواپیما داخلی و خارجی، قطار، اتوبوس و هتل',
   description:
     'جستجو و مقایسه آنلاین بلیط هواپیما داخلی و خارجی، بلیط قطار، اتوبوس و رزرو هتل در بیلیتیکو. خرید سریع پروازهای تهران مشهد، تهران کیش، استانبول و دبی با تقویم قیمتی.',
   path: '/',

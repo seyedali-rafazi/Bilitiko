@@ -10,7 +10,7 @@ export function getOrganizationSchema() {
     '@type': 'TravelAgency',
     '@id': `${siteConfig.domain}/#organization`,
     name: siteConfig.name,
-    alternateName: siteConfig.shortName,
+    alternateName: siteConfig.alternateNames,
     url: rootUrl,
     logo: {
       '@type': 'ImageObject',
@@ -19,7 +19,6 @@ export function getOrganizationSchema() {
     image: `${siteConfig.domain}/airplane.webp`,
     description: siteConfig.defaultDescription,
     telephone: siteConfig.contact.phone,
-    email: siteConfig.contact.email,
     address: {
       '@type': 'PostalAddress',
       streetAddress: siteConfig.contact.address,
@@ -29,12 +28,11 @@ export function getOrganizationSchema() {
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: siteConfig.contact.phone,
-      email: siteConfig.contact.email,
       contactType: 'customer service',
       areaServed: 'IR',
       availableLanguage: ['Persian', 'fa'],
     },
-    sameAs: Object.values(siteConfig.social),
+    sameAs: Object.values(siteConfig.social).filter(Boolean),
     areaServed: {
       '@type': 'Country',
       name: 'Iran',
@@ -54,7 +52,7 @@ export function getWebSiteSchema() {
     '@id': `${siteConfig.domain}/#website`,
     url: rootUrl,
     name: siteConfig.name,
-    alternateName: [siteConfig.shortName, 'bilitiko.ir', 'www.bilitiko.ir'],
+    alternateName: siteConfig.alternateNames,
     description: siteConfig.defaultDescription,
     publisher: {
       '@id': `${siteConfig.domain}/#organization`,

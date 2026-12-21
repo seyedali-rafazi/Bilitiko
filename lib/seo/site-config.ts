@@ -21,11 +21,18 @@ function normalizeSiteUrl(rawUrl?: string): string {
 export const siteConfig = {
   name: 'بیلیتیکو',
   shortName: 'Bilitiko',
+  alternateNames: [
+    'Bilitiko',
+    'Billitiko',
+    'بلیتیکو',
+    'bilitiko.ir',
+    'www.bilitiko.ir',
+  ],
   domain: normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
   googleSiteVerification:
     process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION?.trim() ||
     'TvG4wgNmSaWYTLmZIOen7YpLL9Mxv1P1yvA-GmmB_Co',
-  defaultTitle: 'بیلیتیکو | رزرو آنلاین بلیط هواپیما، قطار، اتوبوس و هتل',
+  defaultTitle: 'بیلیتیکو | خرید بلیط هواپیما داخلی و خارجی، قطار، اتوبوس و هتل',
   titleTemplate: '%s | بیلیتیکو',
   defaultDescription:
     'خرید و رزرو آنلاین بلیط هواپیما داخلی و خارجی، بلیط قطار، اتوبوس و رزرو هتل با بهترین قیمت، مقایسه لحظه‌ای و پشتیبانی ۲۴ ساعته.',
@@ -35,16 +42,15 @@ export const siteConfig = {
   contact: {
     phone: '021-4045',
     tel: '0214045',
-    email: 'support@bilito.ir',
     address: 'تهران، میدان آزادی، خیابان آزادی، خیابان جیحون، طوس غربی',
     city: 'تهران',
     country: 'IR',
   },
   social: {
     telegram: 'https://t.me/bilitiko',
-    instagram: 'https://instagram.com/bilitiko',
-    twitter: 'https://twitter.com/bilitiko',
-    linkedin: 'https://linkedin.com/company/bilitiko',
+    instagram: 'https://www.instagram.com/bilitiko/',
+    twitter: 'https://x.com/bilitiko',
+    linkedin: 'https://www.linkedin.com/company/bilitiko/',
   },
 };
 

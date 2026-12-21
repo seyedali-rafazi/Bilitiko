@@ -15,8 +15,8 @@ export default function FlightHeroSearch() {
       <Hero
         title={
           isInternational
-            ? "بلیط هواپیما خارجی"
-            : "رزرو بلیط هواپیما"
+            ? "بلیط هواپیما خارجی در بیلیتیکو"
+            : "رزرو بلیط هواپیما در بیلیتیکو"
         }
         subtitle={
           isInternational
