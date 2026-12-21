@@ -6,11 +6,8 @@ import Tabs from "@/components/ui/Tabs";
 import Button from "@/components/ui/Button";
 import PersianDatePicker from "@/components/ui/PersianDatePicker";
 import AirportSelect from "@/components/ui/AirportSelect";
-import {
-  DOMESTIC_AIRPORTS,
-  INTERNATIONAL_AIRPORTS,
-  FLIGHT_TYPE_OPTIONS,
-} from "@/lib/constants";
+import { FLIGHT_TYPE_OPTIONS } from "@/lib/constants";
+import { useLocations } from "@/hooks/useLocations";
 import { useFlightSearch } from "@/hooks/useFlightSearch";
 import { toPersianNum } from "@/lib/utils";
 import type { TripType } from "@/lib/types";
@@ -36,14 +33,17 @@ export default function FlightSearchBox({
   const { searchData, errors, swapCities, updateField, submitSearch } =
     useFlightSearch();
 
+  const { locations: domesticAirports } = useLocations("domestic-flight");
+  const { locations: internationalAirports } = useLocations("international-flight");
+
   const activeAirports =
-    flightType === "international" ? INTERNATIONAL_AIRPORTS : DOMESTIC_AIRPORTS;
+    flightType === "international" ? internationalAirports : domesticAirports;
 
   const handleFlightTypeChange = (nextType: string) => {
     setFlightType(nextType);
     onFlightTypeChange?.(nextType);
     const nextList =
-      nextType === "international" ? INTERNATIONAL_AIRPORTS : DOMESTIC_AIRPORTS;
+      nextType === "international" ? internationalAirports : domesticAirports;
     if (searchData.origin && !nextList.some((a) => a.code === searchData.origin)) {
       updateField("origin", "");
     }

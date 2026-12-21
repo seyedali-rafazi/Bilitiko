@@ -96,10 +96,39 @@ export default function AirportSelect({
     return airports.filter((a) => {
       const name = normalizePersian(a.name);
       const airport = normalizePersian(a.airport || "");
+      const province = normalizePersian(a.province || "");
       const code = a.code.toLowerCase();
-      return name.includes(q) || airport.includes(q) || code.includes(q);
+      return (
+        name.includes(q) ||
+        airport.includes(q) ||
+        province.includes(q) ||
+        code.includes(q)
+      );
     });
   }, [airports, query]);
+
+  const { popularItems, otherItems, hasGroupedView } = useMemo(() => {
+    if (query.trim()) {
+      return { popularItems: [], otherItems: filteredAirports, hasGroupedView: false };
+    }
+    const popular = filteredAirports.filter((a) => a.isPopular);
+    const others = filteredAirports.filter((a) => !a.isPopular);
+    const grouped = popular.length > 0 && others.length > 0;
+    return {
+      popularItems: grouped ? popular : [],
+      otherItems: grouped ? others : filteredAirports,
+      hasGroupedView: grouped,
+    };
+  }, [filteredAirports, query]);
+
+  const allSectionLabel =
+    iconType === "bus"
+      ? "همه شهرها و پایانه‌ها"
+      : iconType === "train"
+        ? "همه ایستگاه‌های راه‌آهن"
+        : iconType === "hotel"
+          ? "همه شهرها"
+          : "همه فرودگاه‌ها";
 
   const updateDropdownPosition = useCallback(() => {
     const trigger = triggerRef.current;
@@ -272,46 +301,110 @@ export default function AirportSelect({
                   {emptyText}
                 </div>
               ) : (
-                filteredAirports.map((airport) => {
-                  const isSelected = airport.code === value;
-                  return (
-                    <button
-                      key={airport.code}
-                      type="button"
-                      role="option"
-                      aria-selected={isSelected}
-                      onClick={() => handleSelect(airport.code)}
-                      className={cn(
-                        "w-full flex items-center justify-between gap-3 px-4 py-3.5 text-right transition-colors cursor-pointer",
-                        isSelected
-                          ? "bg-primary-tint1/70"
-                          : "hover:bg-slate-50"
-                      )}
-                    >
-                      <div className="flex items-center gap-3.5 min-w-0">
-                        <ItemIcon className="w-5 h-5 text-slate-600 shrink-0" />
-                        <div className="min-w-0">
-                          <div className="text-[15px] font-bold text-slate-800 leading-snug">
-                            {airport.name}
-                          </div>
-                          {airport.airport && (
-                            <div className="text-xs text-slate-500 mt-1 leading-relaxed">
-                              {airport.airport}
+                <>
+                  {hasGroupedView && (
+                    <div className="px-4 py-2 text-[11px] font-bold text-primary-blue bg-slate-50 border-b border-neutral-gray2/70">
+                      پرترددترین‌ها
+                    </div>
+                  )}
+                  {popularItems.map((airport) => {
+                    const isSelected = airport.code === value;
+                    return (
+                      <button
+                        key={airport.code}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => handleSelect(airport.code)}
+                        className={cn(
+                          "w-full flex items-center justify-between gap-3 px-4 py-3 text-right transition-colors cursor-pointer",
+                          isSelected
+                            ? "bg-primary-tint1/70"
+                            : "hover:bg-slate-50"
+                        )}
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <ItemIcon className="w-5 h-5 text-slate-600 shrink-0" />
+                          <div className="min-w-0">
+                            <div className="text-[15px] font-bold text-slate-800 leading-snug">
+                              {airport.name}
                             </div>
-                          )}
+                            {airport.airport && (
+                              <div className="text-xs text-slate-500 mt-0.5 leading-relaxed truncate">
+                                {airport.airport}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                      {showCode && (
-                        <span
-                          dir="ltr"
-                          className="text-xs font-medium text-slate-500 tracking-wide shrink-0 uppercase"
-                        >
-                          {airport.code}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })
+                        {showCode && (
+                          <span
+                            dir="ltr"
+                            className="text-xs font-medium text-slate-500 tracking-wide shrink-0 uppercase"
+                          >
+                            {airport.code}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                  {hasGroupedView && (
+                    <div className="px-4 py-2 text-[11px] font-bold text-slate-500 bg-slate-50 border-y border-neutral-gray2/70 mt-1 flex items-center justify-between">
+                      <span>{allSectionLabel}</span>
+                      <span className="text-[10px] font-medium text-slate-400">
+                        {otherItems.length} مورد
+                      </span>
+                    </div>
+                  )}
+                  {otherItems.map((airport) => {
+                    const isSelected = airport.code === value;
+                    return (
+                      <button
+                        key={airport.code}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => handleSelect(airport.code)}
+                        className={cn(
+                          "w-full flex items-center justify-between gap-3 px-4 py-3 text-right transition-colors cursor-pointer",
+                          isSelected
+                            ? "bg-primary-tint1/70"
+                            : "hover:bg-slate-50"
+                        )}
+                      >
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          <ItemIcon className="w-5 h-5 text-slate-600 shrink-0" />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-[15px] font-bold text-slate-800 leading-snug truncate">
+                                {airport.name}
+                              </span>
+                              {airport.province &&
+                                iconType !== "hotel" &&
+                                airport.province !== airport.name && (
+                                  <span className="text-[10px] text-slate-400 shrink-0">
+                                    {airport.province}
+                                  </span>
+                                )}
+                            </div>
+                            {airport.airport && (
+                              <div className="text-xs text-slate-500 mt-0.5 leading-relaxed truncate">
+                                {airport.airport}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        {showCode && (
+                          <span
+                            dir="ltr"
+                            className="text-xs font-medium text-slate-500 tracking-wide shrink-0 uppercase"
+                          >
+                            {airport.code}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </>
               )}
             </div>
           </div>,

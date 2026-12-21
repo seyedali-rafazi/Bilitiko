@@ -251,7 +251,10 @@ export interface ApiCity {
   id?: number;
   code: string;
   name: string;
+  airport?: string;
+  province?: string;
   country?: string;
+  is_popular?: boolean;
 }
 
 export const flightsApi = {
@@ -300,13 +303,19 @@ export const flightsApi = {
   getDestinations: () =>
     request<ApiDestination[]>("/api/v1/flights/destinations/popular"),
 
-  /** GET /api/v1/flights/cities/all */
-  getCities: () => request<ApiCity[]>("/api/v1/flights/cities/all"),
-
-  /** GET /api/v1/flights/cities/search?q=... */
-  searchCities: (q: string) =>
+  /** GET /api/v1/flights/cities/all?flight_type=domestic|international|all */
+  getCities: (flightType: "domestic" | "international" | "all" = "all") =>
     request<ApiCity[]>(
-      `/api/v1/flights/cities/search?q=${encodeURIComponent(q)}`,
+      `/api/v1/flights/cities/all?flight_type=${encodeURIComponent(flightType)}`,
+    ),
+
+  /** GET /api/v1/flights/cities/search?q=...&flight_type=... */
+  searchCities: (
+    q: string,
+    flightType: "domestic" | "international" | "all" = "all",
+  ) =>
+    request<ApiCity[]>(
+      `/api/v1/flights/cities/search?q=${encodeURIComponent(q)}&flight_type=${encodeURIComponent(flightType)}`,
     ),
 };
 
@@ -332,7 +341,11 @@ export interface ApiTransportTrip {
 }
 
 export interface ApiTransportCity {
+  code?: string;
   name: string;
+  airport?: string;
+  province?: string;
+  is_popular?: boolean;
 }
 
 export const transportApi = {

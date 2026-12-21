@@ -13,7 +13,7 @@ import Tabs from "@/components/ui/Tabs";
 import Button from "@/components/ui/Button";
 import PersianDatePicker from "@/components/ui/PersianDatePicker";
 import AirportSelect from "@/components/ui/AirportSelect";
-import { BUS_CITIES, TRAIN_CITIES } from "@/lib/constants";
+import { useLocations } from "@/hooks/useLocations";
 import {
   addSearchHistory,
   buildTripSearchUrl,
@@ -60,7 +60,7 @@ export default function TripSearchBox({
   const router = useRouter();
   const config = MODE_CONFIG[mode];
   const Icon = config.icon;
-  const activeCities = mode === "bus" ? BUS_CITIES : TRAIN_CITIES;
+  const { locations: activeCities } = useLocations(mode);
 
   const tripTabs = [
     {

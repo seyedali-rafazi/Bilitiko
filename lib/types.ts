@@ -14,6 +14,8 @@ export interface City {
   code: string;
   name: string;
   airport?: string;
+  province?: string;
+  isPopular?: boolean;
 }
 
 export interface Flight {

@@ -1,4 +1,10 @@
 import type { City, FAQ, Destination, PopularFlight } from './types';
+import {
+  DOMESTIC_AIRPORTS_DATA,
+  INTERNATIONAL_AIRPORTS_DATA,
+  BUS_STATIONS_DATA,
+  TRAIN_STATIONS_DATA,
+} from './locations-data';
 
 export const BANNER_IMAGES = {
   flight: '/banners/flight-domestic.webp',
@@ -18,85 +24,21 @@ export const BANNER_IMAGES = {
   terms: '/banners/terms-policy.webp',
 } as const;
 
-export const DOMESTIC_AIRPORTS: City[] = [
-  { code: 'THR', name: 'تهران', airport: 'فرودگاه بین‌المللی مهرآباد' },
-  { code: 'KIH', name: 'جزیره کیش', airport: 'فرودگاه بین‌المللی کیش' },
-  { code: 'MHD', name: 'مشهد', airport: 'فرودگاه بین‌المللی مشهد (فرودگاه شهید هاشمی‌نژاد)' },
-  { code: 'SYZ', name: 'شیراز', airport: 'فرودگاه بین‌المللی شیراز (فرودگاه شهید دستغیب)' },
-  { code: 'IFN', name: 'اصفهان', airport: 'فرودگاه بین‌المللی شهید بهشتی اصفهان' },
-  { code: 'TBZ', name: 'تبریز', airport: 'فرودگاه بین‌المللی شهید مدنی تبریز' },
-  { code: 'AWZ', name: 'اهواز', airport: 'فرودگاه بین‌المللی اهواز' },
-  { code: 'BND', name: 'بندرعباس', airport: 'فرودگاه بین‌المللی بندرعباس' },
-  { code: 'RAS', name: 'رشت', airport: 'فرودگاه بین‌المللی سردار جنگل رشت' },
-  { code: 'AZD', name: 'یزد', airport: 'فرودگاه بین‌المللی شهید صدوقی یزد' },
-  { code: 'GSM', name: 'قشم', airport: 'فرودگاه بین‌المللی قشم' },
-];
+export const DOMESTIC_AIRPORTS: City[] = DOMESTIC_AIRPORTS_DATA;
 
-export const INTERNATIONAL_AIRPORTS: City[] = [
-  { code: 'IKA', name: 'تهران، ایران', airport: 'فرودگاه بین المللی امام خمینی - IKA' },
-  { code: 'IST', name: 'استانبول، ترکیه', airport: 'همه فرودگاه ها' },
-  { code: 'NJF', name: 'نجف، عراق', airport: 'فرودگاه NJF - Al-Najaf Intl' },
-  { code: 'DXB', name: 'دبی، امارات متحده عربی', airport: 'همه فرودگاه ها' },
-  { code: 'TBS', name: 'تفلیس، گرجستان', airport: 'فرودگاه بین المللی تفلیس - TBS' },
-  { code: 'KUL', name: 'کوالالامپور، مالزی', airport: 'همه فرودگاه ها' },
-  { code: 'BKK', name: 'بانکوک، تایلند', airport: 'همه فرودگاه ها' },
-  { code: 'PAR', name: 'پاریس، پلینزی فرانسه', airport: 'همه فرودگاه ها' },
-  { code: 'FRA', name: 'فرانکفورت، آلمان', airport: 'همه فرودگاه ها' },
-  { code: 'AMS', name: 'آمستردام، هلند', airport: 'همه فرودگاه ها' },
-  { code: 'MOW', name: 'مسکو، روسیه', airport: 'همه فرودگاه ها' },
-  { code: 'YVR', name: 'ونکوور، کانادا', airport: 'همه فرودگاه ها' },
-  { code: 'YTO', name: 'تورنتو، کانادا', airport: 'همه فرودگاه ها' },
-  { code: 'LAX', name: 'لس آنجلس، ایالات متحده آمریکا', airport: 'همه فرودگاه ها' },
-];
+export const INTERNATIONAL_AIRPORTS: City[] = INTERNATIONAL_AIRPORTS_DATA;
 
 export const CITIES: City[] = [
   ...DOMESTIC_AIRPORTS,
   ...INTERNATIONAL_AIRPORTS,
 ];
 
-/** Domestic cities available for bus and train live crawling. */
-export const TRANSPORT_CITIES = [
-  'تهران',
-  'مشهد',
-  'اصفهان',
-  'شیراز',
-  'تبریز',
-  'اهواز',
-  'رشت',
-  'یزد',
-  'قم',
-  'بندرعباس',
-  'کرمان',
-  'همدان',
-] as const;
+/** Domestic cities available for bus and train search. */
+export const TRANSPORT_CITIES = BUS_STATIONS_DATA.map((c) => c.name);
 
-export const BUS_CITIES: City[] = [
-  { code: 'تهران', name: 'تهران', airport: 'پایانه‌های آزادی، بیهقی، جنوب و شرق' },
-  { code: 'مشهد', name: 'مشهد', airport: 'پایانه مسافربری امام رضا (ع)' },
-  { code: 'اصفهان', name: 'اصفهان', airport: 'پایانه‌های کاوه و صفه' },
-  { code: 'شیراز', name: 'شیراز', airport: 'پایانه مسافربری کاراندیش' },
-  { code: 'تبریز', name: 'تبریز', airport: 'پایانه مرکزی تبریز' },
-  { code: 'رشت', name: 'رشت', airport: 'پایانه مسافربری گیل' },
-  { code: 'اهواز', name: 'اهواز', airport: 'پایانه مسافربری سیاحت و تپه' },
-  { code: 'یزد', name: 'یزد', airport: 'پایانه مسافربری الغدیر یزد' },
-  { code: 'قم', name: 'قم', airport: 'پایانه مسافربری قم' },
-  { code: 'بندرعباس', name: 'بندرعباس', airport: 'پایانه خلیج فارس بندرعباس' },
-  { code: 'کرمان', name: 'کرمان', airport: 'پایانه مسافربری آدینه کرمان' },
-  { code: 'همدان', name: 'همدان', airport: 'پایانه مسافربری همدان' },
-];
+export const BUS_CITIES: City[] = BUS_STATIONS_DATA;
 
-export const TRAIN_CITIES: City[] = [
-  { code: 'تهران', name: 'تهران', airport: 'ایستگاه راه‌آهن مرکزی تهران' },
-  { code: 'مشهد', name: 'مشهد', airport: 'ایستگاه راه‌آهن مشهد' },
-  { code: 'اصفهان', name: 'اصفهان', airport: 'ایستگاه راه‌آهن اصفهان' },
-  { code: 'شیراز', name: 'شیراز', airport: 'ایستگاه راه‌آهن شیراز' },
-  { code: 'تبریز', name: 'تبریز', airport: 'ایستگاه راه‌آهن تبریز' },
-  { code: 'یزد', name: 'یزد', airport: 'ایستگاه راه‌آهن یزد' },
-  { code: 'قم', name: 'قم', airport: 'ایستگاه راه‌آهن قم' },
-  { code: 'بندرعباس', name: 'بندرعباس', airport: 'ایستگاه راه‌آهن بندرعباس' },
-  { code: 'کرمان', name: 'کرمان', airport: 'ایستگاه راه‌آهن کرمان' },
-  { code: 'اهواز', name: 'اهواز', airport: 'ایستگاه راه‌آهن اهواز' },
-];
+export const TRAIN_CITIES: City[] = TRAIN_STATIONS_DATA;
 
 export const HOTEL_CITIES: City[] = [
   { code: 'mashhad', name: 'مشهد', airport: 'هتل‌های نزدیک حرم و اقامتگاه‌های مشهد' },
