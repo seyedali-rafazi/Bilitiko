@@ -1,4 +1,4 @@
-import type { UserSession, UserTicket, InsuranceBookingData } from "./types";
+import type { UserSession } from "./types";
 
 // NOTE: auth tokens are no longer handled here (or anywhere in frontend
 // code) — they live in HttpOnly cookies set directly by the backend. This
@@ -7,8 +7,6 @@ import type { UserSession, UserTicket, InsuranceBookingData } from "./types";
 // the backend's `/api/v1/users/me` endpoint says (see `AuthProvider`).
 
 const USER_KEY = "bilito-user-session";
-const TICKETS_KEY = "bilito-user-tickets";
-const INSURANCE_BOOKING_KEY = "bilito-insurance-booking";
 
 function getStorage(): Storage | null {
   if (typeof window === "undefined") return null;
@@ -59,8 +57,6 @@ export function setUser(user: UserSession) {
 
 export function clearUser() {
   removeKey(USER_KEY);
-  removeKey(TICKETS_KEY);
-  removeKey(INSURANCE_BOOKING_KEY);
 }
 
 /**
@@ -73,42 +69,6 @@ export function clearUser() {
  */
 export function isLoggedIn(): boolean {
   return getUser() !== null;
-}
-
-export function getTickets(): UserTicket[] {
-  return readJSON<UserTicket[]>(TICKETS_KEY, []);
-}
-
-export function addTicket(ticket: UserTicket) {
-  const tickets = getTickets();
-  writeJSON(TICKETS_KEY, [ticket, ...tickets]);
-}
-
-export function getFlightTickets(): UserTicket[] {
-  return getTickets().filter((t) => t.type === "flight");
-}
-
-export function getInsuranceTickets(): UserTicket[] {
-  return getTickets().filter((t) => t.type === "insurance");
-}
-
-export function generateTrackingCode(prefix: string): string {
-  const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-  const rand = Math.floor(Math.random() * 9000 + 1000);
-  return `${prefix}-${date}-${rand}`;
-}
-
-export function getInsuranceBooking(): InsuranceBookingData | null {
-  return readJSON<InsuranceBookingData | null>(INSURANCE_BOOKING_KEY, null);
-}
-
-export function setInsuranceBooking(data: InsuranceBookingData) {
-  writeJSON(INSURANCE_BOOKING_KEY, data);
-}
-
-export function clearInsuranceBooking() {
-  removeKey(INSURANCE_BOOKING_KEY);
-  removeKey("bilito-selected-insurance-plan");
 }
 
 export function getUserDisplayName(user: UserSession | null): string {

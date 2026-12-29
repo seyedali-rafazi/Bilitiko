@@ -1,8 +1,6 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { ChevronLeftIcon, HotelIcon } from "@/components/icons/BilitikoIcons";
+import { HotelIcon } from "@/components/icons/BilitikoIcons";
+import ExpandableSeoContent from "@/components/seo/ExpandableSeoContent";
 
 const POPULAR_HOTEL_SEO_LINKS = [
   { label: "رزرو هتل مشهد", city: "mashhad" },
@@ -18,8 +16,6 @@ const POPULAR_HOTEL_SEO_LINKS = [
 ];
 
 export default function HotelSeoSection() {
-  const [expanded, setExpanded] = useState(false);
-
   return (
     <section
       aria-labelledby="hotel-seo-heading"
@@ -49,12 +45,7 @@ export default function HotelSeoSection() {
           </div>
         </nav>
 
-        <div className="relative">
-          <article
-            className={`space-y-5 text-right text-sm lg:text-[15px] leading-8 text-neutral-gray7 transition-all duration-300 ${
-              expanded ? "max-h-none" : "max-h-[250px] overflow-hidden"
-            }`}
-          >
+        <ExpandableSeoContent>
             <div>
               <h2
                 id="hotel-seo-heading"
@@ -177,27 +168,7 @@ export default function HotelSeoSection() {
                 آسوده و به‌صرفه داشته باشید.
               </p>
             </div>
-          </article>
-
-          {!expanded && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-white via-white/90 to-transparent" />
-          )}
-        </div>
-
-        <div className="mt-4 pt-2 flex justify-center sm:justify-start">
-          <button
-            type="button"
-            onClick={() => setExpanded((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary-blue hover:text-primary-shade1 transition-colors"
-          >
-            <span>{expanded ? "بستن متن" : "مشاهده بیشتر"}</span>
-            <ChevronLeftIcon
-              className={`w-4 h-4 transition-transform duration-200 ${
-                expanded ? "rotate-90" : "-rotate-90"
-              }`}
-            />
-          </button>
-        </div>
+        </ExpandableSeoContent>
       </div>
     </section>
   );

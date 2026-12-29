@@ -22,6 +22,5 @@ export const MOBILE_MENU_LOGGED_IN = [
 export const ACCOUNT_MENU = [
   { label: 'پروفایل', href: '/profile', icon: '👤' },
   { label: 'تیکت‌های پشتیبانی', href: '/profile?tab=support', icon: '💬' },
-  { label: 'کیف پول', href: '/wallet', icon: '💳' },
   { label: 'رزرو هتل', href: '/hotel', icon: '🏨' },
 ];

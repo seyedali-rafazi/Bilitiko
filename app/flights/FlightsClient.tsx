@@ -10,17 +10,12 @@ import FlightToolbar from "@/components/flights/FlightToolbar";
 import FlightFiltersSidebar from "@/components/flights/FlightFiltersSidebar";
 import FlightResultsHeader from "@/components/flights/FlightResultsHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
-import { useAppDispatch } from "@/lib/store/hooks";
-import { selectFlight } from "@/lib/store/bookingSlice";
 import { getPriceBounds } from "@/lib/flight-utils";
 import { useFlightSearch, useFlightDatePrices } from "@/hooks/queries";
-import { useAuth } from "@/hooks/useAuth";
 
 function FlightsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const dispatch = useAppDispatch();
-  const { isLoggedIn } = useAuth();
   const [sort, setSort] = useState("cheapest");
   const [selectedAirlines, setSelectedAirlines] = useState<string[]>([]);
   const [selectedStops, setSelectedStops] = useState<number[]>([]);
@@ -119,19 +114,7 @@ function FlightsContent() {
     const flight = allFlights.find((f) => f._id === flightId);
     if (flight?.bookingUrl) {
       window.open(flight.bookingUrl, "_blank", "noopener,noreferrer");
-      return;
     }
-    if (!isLoggedIn) {
-      const returnUrl = encodeURIComponent(
-        `/booking?flightId=${flightId}&passengers=${passengers}`,
-      );
-      router.push(`/login?returnUrl=${returnUrl}`);
-      return;
-    }
-    if (flight) {
-      dispatch(selectFlight(flight));
-    }
-    router.push(`/booking?flightId=${flightId}&passengers=${passengers}`);
   };
 
   const handleDateSelect = useCallback((date: string) => {

@@ -2,43 +2,14 @@ import { useMemo } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { flightsApi } from '@/lib/api';
 import { apiFightToFlight } from '@/lib/api-transforms';
-import { buildDateStripDates, type DatePriceItem } from '@/lib/flight-utils';
+import {
+  buildDateStripDates,
+  createConcurrencyLimiter,
+  sortDatesByProximity,
+  type DatePriceItem,
+} from '@/lib/date-pricing';
 
-const MAX_CONCURRENT_PREFETCH = 3;
-let activePrefetches = 0;
-const prefetchQueue: Array<() => void> = [];
-
-async function runWithConcurrencyLimit<T>(
-  fn: () => Promise<T>,
-  signal?: AbortSignal,
-): Promise<T> {
-  if (signal?.aborted) {
-    throw new DOMException('Aborted', 'AbortError');
-  }
-  if (activePrefetches >= MAX_CONCURRENT_PREFETCH) {
-    await new Promise<void>((resolve, reject) => {
-      const onAbort = () => {
-        const idx = prefetchQueue.indexOf(start);
-        if (idx !== -1) prefetchQueue.splice(idx, 1);
-        reject(new DOMException('Aborted', 'AbortError'));
-      };
-      const start = () => {
-        signal?.removeEventListener('abort', onAbort);
-        resolve();
-      };
-      signal?.addEventListener('abort', onAbort, { once: true });
-      prefetchQueue.push(start);
-    });
-  }
-  activePrefetches++;
-  try {
-    return await fn();
-  } finally {
-    activePrefetches--;
-    const next = prefetchQueue.shift();
-    if (next) next();
-  }
-}
+const runWithConcurrencyLimit = createConcurrencyLimiter(3);
 
 export const flightQueryKeys = {
   search: (params: {
@@ -108,17 +79,10 @@ export function useFlightDatePrices(params: {
     [params.centerDate],
   );
 
-  // Order queries so the closest surrounding dates (+1, -1, +2, -2, ...) fetch first
-  const orderedDates = useMemo(() => {
-    const centerTime = params.centerDate ? new Date(params.centerDate).getTime() : 0;
-    return [...dates].sort((a, b) => {
-      const da = Math.abs(new Date(a).getTime() - centerTime);
-      const db = Math.abs(new Date(b).getTime() - centerTime);
-      if (da !== db) return da - db;
-      // Prefer future date (+1 before -1)
-      return b.localeCompare(a);
-    });
-  }, [dates, params.centerDate]);
+  const orderedDates = useMemo(
+    () => sortDatesByProximity(dates, params.centerDate),
+    [dates, params.centerDate],
+  );
 
   const results = useQueries({
     queries: orderedDates.map((date) => {
@@ -160,7 +124,10 @@ export function useFlightDatePrices(params: {
       const q = results[idx];
       const isCenter = date === params.centerDate;
       const isWaiting = !isCenter && !allowBackground && q.data === undefined;
-      const isLoading = isWaiting || (q.fetchStatus === 'fetching' && q.data === undefined) || (q.isPending && (isCenter ? hasRoute : allowBackground));
+      const isLoading =
+        isWaiting ||
+        (q.fetchStatus === 'fetching' && q.data === undefined) ||
+        (q.isPending && (isCenter ? hasRoute : allowBackground));
       let price: number | null = null;
       if (q.data && q.data.length > 0) {
         price = Math.min(...q.data.map((f) => f.price));

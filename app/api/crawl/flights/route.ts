@@ -6,12 +6,11 @@ import {
   crawlSnappTripFlights,
   type CrawledFlight,
 } from '@/lib/crawler/providers';
+import { TtlDedupCache } from '@/lib/server/ttl-cache';
 
 export const dynamic = 'force-dynamic';
 
-const CACHE_TTL_MS = 2 * 60 * 1000;
-const flightCache = new Map<string, { data: CrawledFlight[]; expiresAt: number }>();
-const inFlight = new Map<string, Promise<CrawledFlight[]>>();
+const flightCache = new TtlDedupCache<CrawledFlight[]>(2 * 60 * 1000, 200);
 
 async function fetchFlightsForKey(
   cacheKey: string,
@@ -23,16 +22,7 @@ async function fetchFlightsForKey(
     flightClass: string;
   },
 ): Promise<CrawledFlight[]> {
-  const now = Date.now();
-  const cached = flightCache.get(cacheKey);
-  if (cached && cached.expiresAt > now) {
-    return cached.data;
-  }
-
-  const pending = inFlight.get(cacheKey);
-  if (pending) return pending;
-
-  const task = (async () => {
+  return flightCache.getOrFetch(cacheKey, async () => {
     const results = await Promise.allSettled([
       crawlAlibabaFlights(params),
       crawlMrBilitFlights({
@@ -59,24 +49,8 @@ async function fetchFlightsForKey(
     }
 
     combined.sort((a, b) => a.price - b.price);
-
-    if (flightCache.size > 200) {
-      const oldestKey = flightCache.keys().next().value;
-      if (oldestKey) flightCache.delete(oldestKey);
-    }
-    flightCache.set(cacheKey, {
-      data: combined,
-      expiresAt: Date.now() + CACHE_TTL_MS,
-    });
     return combined;
-  })();
-
-  inFlight.set(cacheKey, task);
-  try {
-    return await task;
-  } finally {
-    inFlight.delete(cacheKey);
-  }
+  });
 }
 
 export async function GET(req: NextRequest) {

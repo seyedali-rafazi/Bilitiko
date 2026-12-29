@@ -2,43 +2,14 @@ import { useMemo } from 'react';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { transportApi } from '@/lib/api';
 import { apiTripToTransportTrip } from '@/lib/api-transforms';
-import { buildDateStripDates, type DatePriceItem } from '@/lib/transport-utils';
+import {
+  buildDateStripDates,
+  createConcurrencyLimiter,
+  sortDatesByProximity,
+  type DatePriceItem,
+} from '@/lib/date-pricing';
 
-const MAX_CONCURRENT_PREFETCH = 3;
-let activePrefetches = 0;
-const prefetchQueue: Array<() => void> = [];
-
-async function runWithConcurrencyLimit<T>(
-  fn: () => Promise<T>,
-  signal?: AbortSignal,
-): Promise<T> {
-  if (signal?.aborted) {
-    throw new DOMException('Aborted', 'AbortError');
-  }
-  if (activePrefetches >= MAX_CONCURRENT_PREFETCH) {
-    await new Promise<void>((resolve, reject) => {
-      const onAbort = () => {
-        const idx = prefetchQueue.indexOf(start);
-        if (idx !== -1) prefetchQueue.splice(idx, 1);
-        reject(new DOMException('Aborted', 'AbortError'));
-      };
-      const start = () => {
-        signal?.removeEventListener('abort', onAbort);
-        resolve();
-      };
-      signal?.addEventListener('abort', onAbort, { once: true });
-      prefetchQueue.push(start);
-    });
-  }
-  activePrefetches++;
-  try {
-    return await fn();
-  } finally {
-    activePrefetches--;
-    const next = prefetchQueue.shift();
-    if (next) next();
-  }
-}
+const runWithConcurrencyLimit = createConcurrencyLimiter(3);
 
 export const transportQueryKeys = {
   search: (params: {
@@ -104,15 +75,10 @@ export function useTransportDatePrices(params: {
     [params.centerDate],
   );
 
-  const orderedDates = useMemo(() => {
-    const centerTime = params.centerDate ? new Date(params.centerDate).getTime() : 0;
-    return [...dates].sort((a, b) => {
-      const da = Math.abs(new Date(a).getTime() - centerTime);
-      const db = Math.abs(new Date(b).getTime() - centerTime);
-      if (da !== db) return da - db;
-      return b.localeCompare(a);
-    });
-  }, [dates, params.centerDate]);
+  const orderedDates = useMemo(
+    () => sortDatesByProximity(dates, params.centerDate),
+    [dates, params.centerDate],
+  );
 
   const results = useQueries({
     queries: orderedDates.map((date) => {
@@ -154,7 +120,10 @@ export function useTransportDatePrices(params: {
       const q = results[idx];
       const isCenter = date === params.centerDate;
       const isWaiting = !isCenter && !allowBackground && q.data === undefined;
-      const isLoading = isWaiting || (q.fetchStatus === 'fetching' && q.data === undefined) || (q.isPending && (isCenter ? hasRoute : allowBackground));
+      const isLoading =
+        isWaiting ||
+        (q.fetchStatus === 'fetching' && q.data === undefined) ||
+        (q.isPending && (isCenter ? hasRoute : allowBackground));
       let price: number | null = null;
       if (q.data && q.data.length > 0) {
         price = Math.min(...q.data.map((t) => t.price));

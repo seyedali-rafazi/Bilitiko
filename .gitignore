@@ -28,9 +28,6 @@ yarn-error.log*
 .env*.local
 .env
 
-# figma api cache (regenerate with npm run figma:sync)
-figma-*.json
-
 # vercel
 .vercel
 

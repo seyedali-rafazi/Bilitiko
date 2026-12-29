@@ -26,16 +26,6 @@ const nextConfig = {
         destination: "https://www.bilitiko.ir/:path*",
         permanent: true,
       },
-      {
-        source: "/my-tickets",
-        destination: "/profile?tab=tickets",
-        permanent: true,
-      },
-      {
-        source: "/my-trips",
-        destination: "/profile?tab=trips",
-        permanent: true,
-      },
     ];
   },
   async headers() {

@@ -142,15 +142,11 @@ aircraft-tickets/
 │   ├── cookies.ts & csrf.ts & session.ts
 │   ├── google-auth.ts
 │   ├── pdf-generator.ts
-│   ├── booking-storage.ts
 │   ├── flight-utils.ts / transport-utils.ts / search-utils.ts
 │   ├── crawler/providers.ts
-│   ├── seo/                      # metadata, site-config, structured-data
-│   └── store/                    # Redux store & bookingSlice
+│   └── seo/                      # metadata, site-config, structured-data
 ├── public/                       # Static assets (logo, banners, airlines, fonts)
 │   └── bilitiko-logo.png
-├── scripts/
-│   └── fetch-figma.mjs           # Optional Figma sync script
 ├── next.config.js
 ├── tailwind.config.ts
 ├── tsconfig.json
@@ -242,7 +238,6 @@ npm start
 | `npm run build` | Build the production bundle |
 | `npm start` | Start the production server |
 | `npm run lint` | Run ESLint checks |
-| `npm run figma:sync` | Run the Figma sync script (`scripts/fetch-figma.mjs`) |
 
 ---
 

@@ -56,30 +56,6 @@ export interface TransportTrip {
   bookingUrl?: string;
 }
 
-export interface Passenger {
-  id: number;
-  firstName: string;
-  lastName: string;
-  nationalId: string;
-  birthDate: string;
-  gender: 'male' | 'female';
-}
-
-export interface ContactInfo {
-  email: string;
-  phone: string;
-}
-
-export interface BookingData {
-  flightId?: string | null;
-  flight?: Flight;
-  tripId?: string | null;
-  transportType?: 'bus' | 'train';
-  trip?: TransportTrip;
-  passengers: Passenger[];
-  contactInfo: ContactInfo;
-}
-
 export interface FAQ {
   question: string;
   answer: string;
@@ -119,30 +95,6 @@ export interface UserSession {
   loggedInAt: string;
 }
 
-export type TicketStatus = 'confirmed' | 'pending' | 'cancelled';
-export type TicketType = 'flight' | 'insurance' | 'bus' | 'train';
-
-export interface UserTicket {
-  _id: string;
-  type: TicketType;
-  title: string;
-  subtitle: string;
-  date: string;
-  price: number;
-  status: TicketStatus;
-  trackingCode: string;
-  airline?: string;
-  from?: string;
-  to?: string;
-  planId?: string;
-  coverage?: string;
-  destination?: string;
-  company?: string; // For bus/train
-  departureTime?: string;
-  arrivalTime?: string;
-  seatNumbers?: string[];
-}
-
 export interface InsurancePlan {
   _id: string;
   title: string;
@@ -150,17 +102,4 @@ export interface InsurancePlan {
   coverage: string;
   popular?: boolean;
   features: string[];
-}
-
-export interface InsuranceBookingData {
-  planId: string;
-  firstName: string;
-  lastName: string;
-  nationalId: string;
-  birthDate: string;
-  destination: string;
-  startDate: string;
-  endDate: string;
-  phone: string;
-  email: string;
 }

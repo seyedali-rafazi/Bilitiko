@@ -7,7 +7,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import ProfileSidebar, { type ProfileTab } from "./_components/ProfileSidebar";
 import { AccountSection } from "./_components/ProfileSections";
-import SupportTicketsSection from "./_components/SupportTicketsSection";
+import { SupportTicketsSection } from "@/features/support";
 import { useAuth } from "@/hooks/useAuth";
 import { getUser, setUser } from "@/lib/session";
 import { authApi } from "@/lib/api";

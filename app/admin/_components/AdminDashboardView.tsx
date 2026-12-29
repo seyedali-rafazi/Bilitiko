@@ -2,15 +2,11 @@
 
 import {
   ArrowUpLeft,
-  CheckCircle2,
-  Clock,
-  DollarSign,
   ShieldCheck,
   Sparkles,
-  Ticket,
   TrendingUp,
+  UserX,
   Users,
-  XCircle,
 } from "lucide-react";
 import type { AdminStatsResponse } from "@/lib/api";
 import {
@@ -18,14 +14,13 @@ import {
   StatusBadge,
   formatFaDate,
   formatFaNumber,
-  formatToman,
   getInitials,
 } from "./AdminHelpers";
 
 interface AdminDashboardViewProps {
   stats: AdminStatsResponse | null;
   loading: boolean;
-  onNavigateTab: (tab: "overview" | "users" | "admins" | "bookings") => void;
+  onNavigateTab: (tab: "overview" | "users" | "admins") => void;
 }
 
 export default function AdminDashboardView({
@@ -37,7 +32,7 @@ export default function AdminDashboardView({
     return (
       <div className="space-y-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          {Array.from({ length: 8 }).map((_, i) => (
+          {Array.from({ length: 4 }).map((_, i) => (
             <div
               key={i}
               className="h-28 rounded-[20px] bg-white/80 border border-[#E3ECF2] animate-pulse"
@@ -54,18 +49,6 @@ export default function AdminDashboardView({
 
   const kpiCards = [
     {
-      label: "کل درآمد فروش",
-      value: formatToman(stats?.total_revenue),
-      icon: DollarSign,
-      iconBg: "bg-emerald-50 text-emerald-600",
-    },
-    {
-      label: "درآمد ماه جاری",
-      value: formatToman(stats?.month_revenue),
-      icon: Sparkles,
-      iconBg: "bg-primary-tint1 text-primary-blue",
-    },
-    {
       label: "کل کاربران",
       value: formatFaNumber(stats?.total_users),
       icon: Users,
@@ -75,31 +58,21 @@ export default function AdminDashboardView({
       label: "کاربران فعال",
       value: formatFaNumber(stats?.active_users),
       icon: TrendingUp,
-      iconBg: "bg-indigo-50 text-indigo-600",
-    },
-    {
-      label: "کل رزروها",
-      value: formatFaNumber(stats?.total_bookings),
-      icon: Ticket,
-      iconBg: "bg-primary-tint1 text-primary-shade1",
-    },
-    {
-      label: "رزروهای تایید شده",
-      value: formatFaNumber(stats?.confirmed_bookings),
-      icon: CheckCircle2,
       iconBg: "bg-emerald-50 text-emerald-600",
     },
     {
-      label: "رزروهای در انتظار",
-      value: formatFaNumber(stats?.pending_bookings),
-      icon: Clock,
-      iconBg: "bg-amber-50 text-amber-600",
+      label: "کاربران غیرفعال",
+      value: formatFaNumber(stats?.inactive_users),
+      icon: UserX,
+      iconBg: "bg-rose-50 text-rose-600",
     },
     {
-      label: "رزروهای لغو شده",
-      value: formatFaNumber(stats?.cancelled_bookings),
-      icon: XCircle,
-      iconBg: "bg-rose-50 text-rose-600",
+      label: "مدیران سیستم",
+      value: formatFaNumber(
+        (stats?.super_admins_count ?? 0) + (stats?.admins_count ?? 0),
+      ),
+      icon: ShieldCheck,
+      iconBg: "bg-indigo-50 text-indigo-600",
     },
   ];
 
@@ -122,12 +95,6 @@ export default function AdminDashboardView({
       unit: "نفر",
       pillClass: "bg-neutral-gray1 text-neutral-gray7",
     },
-  ];
-
-  const bookingTypeRows = [
-    { label: "بلیط هواپیما", count: stats?.bookings_by_type?.flight ?? 0 },
-    { label: "بلیط قطار", count: stats?.bookings_by_type?.train ?? 0 },
-    { label: "بلیط اتوبوس", count: stats?.bookings_by_type?.bus ?? 0 },
   ];
 
   return (
@@ -242,30 +209,6 @@ export default function AdminDashboardView({
                     className={`px-3 py-1 rounded-full text-xs font-bold ${row.pillClass}`}
                   >
                     {formatFaNumber(row.count)} {row.unit}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-white rounded-[22px] border border-[#E3ECF2] p-5 sm:p-6 shadow-[0_2px_12px_rgba(12,58,82,0.03)]">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-base font-bold text-neutral-gray9">
-                توزیع رزروها بر اساس نوع
-              </h2>
-              <Ticket className="w-4 h-4 text-primary-blue" />
-            </div>
-            <div className="divide-y divide-[#EEF3F7]">
-              {bookingTypeRows.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-center justify-between py-3 first:pt-1 last:pb-1"
-                >
-                  <span className="text-sm font-medium text-neutral-gray8">
-                    {row.label}
-                  </span>
-                  <span className="px-3 py-1 rounded-full text-xs font-bold bg-primary-tint1 text-primary-shade1">
-                    {formatFaNumber(row.count)} رزرو
                   </span>
                 </div>
               ))}

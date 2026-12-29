@@ -4,6 +4,7 @@ import {
   crawlSnappTripStays,
   type CrawledStay,
 } from '@/lib/crawler/providers';
+import { TtlDedupCache } from '@/lib/server/ttl-cache';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,9 +14,7 @@ interface StaysPageResult {
   hasMore: boolean;
 }
 
-const CACHE_TTL_MS = 2 * 60 * 1000;
-const staysCache = new Map<string, { data: StaysPageResult; expiresAt: number }>();
-const inFlight = new Map<string, Promise<StaysPageResult>>();
+const staysCache = new TtlDedupCache<StaysPageResult>(2 * 60 * 1000, 160);
 
 async function fetchStaysForKey(
   cacheKey: string,
@@ -28,16 +27,7 @@ async function fetchStaysForKey(
     guests?: number;
   },
 ): Promise<StaysPageResult> {
-  const now = Date.now();
-  const cached = staysCache.get(cacheKey);
-  if (cached && cached.expiresAt > now) {
-    return cached.data;
-  }
-
-  const pending = inFlight.get(cacheKey);
-  if (pending) return pending;
-
-  const task = (async () => {
+  return staysCache.getOrFetch(cacheKey, async () => {
     const perProviderLimit = Math.max(6, Math.ceil(params.limit / 2));
     const [jabamaRes, snapptripRes] = await Promise.allSettled([
       crawlJabamaStays(params.city, perProviderLimit, {
@@ -71,29 +61,12 @@ async function fetchStaysForKey(
       }
     }
 
-    const pageResult: StaysPageResult = {
+    return {
       items: combined,
       page: params.page,
       hasMore: (snappHasMore || jabamaHasMore) && combined.length > 0,
     };
-
-    if (staysCache.size > 160) {
-      const oldestKey = staysCache.keys().next().value;
-      if (oldestKey) staysCache.delete(oldestKey);
-    }
-    staysCache.set(cacheKey, {
-      data: pageResult,
-      expiresAt: Date.now() + CACHE_TTL_MS,
-    });
-    return pageResult;
-  })();
-
-  inFlight.set(cacheKey, task);
-  try {
-    return await task;
-  } finally {
-    inFlight.delete(cacheKey);
-  }
+  });
 }
 
 export async function GET(req: NextRequest) {

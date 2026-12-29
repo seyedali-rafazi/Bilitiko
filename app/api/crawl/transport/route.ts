@@ -7,12 +7,11 @@ import {
   crawlSnappTripTrain,
   type CrawledTransportTrip,
 } from '@/lib/crawler/providers';
+import { TtlDedupCache } from '@/lib/server/ttl-cache';
 
 export const dynamic = 'force-dynamic';
 
-const CACHE_TTL_MS = 2 * 60 * 1000;
-const transportCache = new Map<string, { data: CrawledTransportTrip[]; expiresAt: number }>();
-const inFlight = new Map<string, Promise<CrawledTransportTrip[]>>();
+const transportCache = new TtlDedupCache<CrawledTransportTrip[]>(2 * 60 * 1000, 200);
 
 async function fetchTransportForKey(
   cacheKey: string,
@@ -24,16 +23,7 @@ async function fetchTransportForKey(
     passengers: number;
   },
 ): Promise<CrawledTransportTrip[]> {
-  const now = Date.now();
-  const cached = transportCache.get(cacheKey);
-  if (cached && cached.expiresAt > now) {
-    return cached.data;
-  }
-
-  const pending = inFlight.get(cacheKey);
-  if (pending) return pending;
-
-  const task = (async () => {
+  return transportCache.getOrFetch(cacheKey, async () => {
     const results =
       params.transportType === 'train'
         ? await Promise.allSettled([
@@ -84,24 +74,8 @@ async function fetchTransportForKey(
     }
 
     trips.sort((a, b) => a.price - b.price);
-
-    if (transportCache.size > 200) {
-      const oldestKey = transportCache.keys().next().value;
-      if (oldestKey) transportCache.delete(oldestKey);
-    }
-    transportCache.set(cacheKey, {
-      data: trips,
-      expiresAt: Date.now() + CACHE_TTL_MS,
-    });
     return trips;
-  })();
-
-  inFlight.set(cacheKey, task);
-  try {
-    return await task;
-  } finally {
-    inFlight.delete(cacheKey);
-  }
+  });
 }
 
 export async function GET(req: NextRequest) {
