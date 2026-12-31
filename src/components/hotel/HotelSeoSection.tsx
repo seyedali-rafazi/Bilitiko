@@ -3,16 +3,20 @@ import { HotelIcon } from "@/components/icons/BilitikoIcons";
 import ExpandableSeoContent from "@/components/seo/ExpandableSeoContent";
 
 const POPULAR_HOTEL_SEO_LINKS = [
-  { label: "رزرو هتل مشهد", city: "mashhad" },
-  { label: "رزرو هتل کیش", city: "kish" },
-  { label: "رزرو هتل تهران", city: "tehran" },
-  { label: "رزرو هتل شیراز", city: "shiraz" },
-  { label: "رزرو هتل اصفهان", city: "isfahan" },
-  { label: "رزرو هتل و ویلا رشت", city: "rasht" },
-  { label: "رزرو هتل تبریز", city: "tabriz" },
-  { label: "رزرو هتل قشم", city: "qeshm" },
-  { label: "رزرو هتل سنتی یزد", city: "yazd" },
-  { label: "اجاره ویلا و هتل رامسر", city: "ramsar" },
+  { label: "رزرو هتل مشهد", slug: "mashhad" },
+  { label: "رزرو هتل کیش", slug: "kish" },
+  { label: "رزرو هتل تهران", slug: "tehran" },
+  { label: "رزرو هتل شیراز", slug: "shiraz" },
+  { label: "رزرو هتل اصفهان", slug: "isfahan" },
+  { label: "رزرو هتل و ویلا رشت", slug: "rasht" },
+  { label: "رزرو هتل تبریز", slug: "tabriz" },
+  { label: "رزرو هتل قشم", slug: "qeshm" },
+  { label: "رزرو هتل سنتی یزد", slug: "yazd" },
+  { label: "اجاره ویلا و هتل رامسر", slug: "ramsar" },
+  { label: "اجاره ویلا چالوس", slug: "chalus" },
+  { label: "رزرو هتل ساری", slug: "sari" },
+  { label: "رزرو هتل بندرعباس", slug: "bandar-abbas" },
+  { label: "رزرو هتل کرمان", slug: "kerman" },
 ];
 
 export default function HotelSeoSection() {
@@ -35,8 +39,8 @@ export default function HotelSeoSection() {
           <div className="flex flex-wrap gap-2">
             {POPULAR_HOTEL_SEO_LINKS.map((item) => (
               <Link
-                key={item.city}
-                href={`/hotel/results?city=${item.city}&guests=2`}
+                key={item.slug}
+                href={`/hotel/${item.slug}`}
                 className="px-3.5 py-1.5 rounded-xl bg-neutral-gray1 border border-neutral-gray2 text-xs lg:text-sm text-neutral-gray7 hover:text-primary-blue hover:border-primary-blue/50 hover:bg-primary-tint1/50 transition-colors"
               >
                 {item.label}
@@ -70,7 +74,7 @@ export default function HotelSeoSection() {
               <p>
                 برای سفرهای زیارتی و خانوادگی، مجموعه‌ای متنوع از{" "}
                 <Link
-                  href="/hotel/results?city=mashhad&guests=2"
+                  href="/hotel/mashhad"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   هتل‌های مشهد نزدیک حرم مطهر
@@ -78,7 +82,7 @@ export default function HotelSeoSection() {
                 از هتل‌های لوکس ۵ ستاره تا هتل‌آپارتمان‌های اقتصادی در دسترس است. اگر
                 قصد سفر تفریحی به جنوب کشور را دارید، می‌توانید{" "}
                 <Link
-                  href="/hotel/results?city=kish&guests=2"
+                  href="/hotel/kish"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   هتل‌های ساحلی کیش
@@ -86,21 +90,21 @@ export default function HotelSeoSection() {
                 و اقامتگاه‌های جزیره قشم را مقایسه کنید. همچنین برای سفرهای کاری و
                 فرهنگی، بهترین{" "}
                 <Link
-                  href="/hotel/results?city=tehran&guests=2"
+                  href="/hotel/tehran"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   هتل‌های تهران
                 </Link>
                 ،{" "}
                 <Link
-                  href="/hotel/results?city=shiraz&guests=2"
+                  href="/hotel/shiraz"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   هتل‌ها و بوتیک‌هتل‌های شیراز
                 </Link>{" "}
                 و{" "}
                 <Link
-                  href="/hotel/results?city=isfahan&guests=2"
+                  href="/hotel/isfahan"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   هتل‌های اصفهان
@@ -117,21 +121,21 @@ export default function HotelSeoSection() {
                 علاوه بر هتل‌های شهری، علاقه‌مندان به طبیعت‌گردی می‌توانند ویلاهای
                 ساحلی، کلبه‌های جنگلی و سوئیت‌های مدرن شهرهای{" "}
                 <Link
-                  href="/hotel/results?city=ramsar&guests=2"
+                  href="/hotel/ramsar"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   رامسر
                 </Link>
                 ،{" "}
                 <Link
-                  href="/hotel/results?city=rasht&guests=2"
+                  href="/hotel/rasht"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   رشت
                 </Link>
                 ، چالوس و ساری یا اقامتگاه‌های سنتی و بوم‌گردی{" "}
                 <Link
-                  href="/hotel/results?city=yazd&guests=2"
+                  href="/hotel/yazd"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   یزد

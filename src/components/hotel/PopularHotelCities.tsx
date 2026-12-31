@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowLeftIcon, HotelIcon } from "@/components/icons/BilitikoIcons";
+import { getHotelCitySeoPath } from "@/lib/seo/hotel-cities";
 
 const POPULAR_HOTEL_CITIES = [
   {
@@ -63,12 +64,6 @@ const POPULAR_HOTEL_CITIES = [
 ];
 
 export default function PopularHotelCities() {
-  const router = useRouter();
-
-  const openCity = (cityKey: string) => {
-    router.push(`/hotel/results?city=${cityKey}&guests=2`);
-  };
-
   return (
     <section className="container mx-auto px-4 mb-14 max-w-[1224px]">
       <div className="mb-6 lg:mb-8">
@@ -82,10 +77,9 @@ export default function PopularHotelCities() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {POPULAR_HOTEL_CITIES.map((city) => (
-          <button
+          <Link
             key={city.key}
-            type="button"
-            onClick={() => openCity(city.key)}
+            href={getHotelCitySeoPath(city.key)}
             style={{ minHeight: 248 }}
             className="group relative flex flex-col justify-between h-62 w-full rounded-2xl overflow-hidden text-right bg-slate-900 shadow-sm hover:shadow-xl transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue focus-visible:ring-offset-2"
           >
@@ -123,7 +117,7 @@ export default function PopularHotelCities() {
                 </span>
               </div>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
     </section>

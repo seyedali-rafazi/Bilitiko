@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import FlightsClient from './FlightsClient';
+import FlightRoutesDirectory from '@/components/flights/FlightRoutesDirectory';
 import { constructMetadata } from '@/lib/seo/metadata';
 import { getBreadcrumbSchema, getTravelServiceSchema } from '@/lib/seo/structured-data';
 import StructuredData from '@/components/seo/StructuredData';
@@ -43,10 +44,13 @@ export async function generateMetadata({ searchParams }: FlightsPageProps): Prom
   });
 }
 
-export default async function FlightsPage() {
+export default async function FlightsPage({ searchParams }: FlightsPageProps) {
+  const params = await searchParams;
+  const hasSearchQuery = Boolean(params.origin || params.destination);
+
   const breadcrumbs = getBreadcrumbSchema([
     { name: 'صفحه اصلی', item: '/' },
-    { name: 'جستجوی پرواز', item: '/flights' },
+    { name: 'بلیط هواپیما', item: '/flights' },
   ]);
   const flightServiceSchema = getTravelServiceSchema(
     'خرید بلیط هواپیما',
@@ -58,7 +62,7 @@ export default async function FlightsPage() {
     <>
       <StructuredData data={breadcrumbs} />
       <StructuredData data={flightServiceSchema} />
-      <FlightsClient />
+      {hasSearchQuery ? <FlightsClient /> : <FlightRoutesDirectory />}
     </>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowLeftIcon, PlaneIcon } from "@/components/icons/BilitikoIcons";
 import { POPULAR_FLIGHTS } from "@/lib/constants";
-import { buildFlightSearchUrl, getDefaultDepartureDate } from "@/lib/search-utils";
+import { buildFlightRoutePath } from "@/lib/seo/flight-routes";
 
 const CITIES = ["تهران", "مشهد", "اصفهان", "کیش"] as const;
 
@@ -30,23 +30,9 @@ const DESTINATION_META: Record<
 };
 
 export default function PopularFlights() {
-  const router = useRouter();
   const [activeCity, setActiveCity] = useState<(typeof CITIES)[number]>("تهران");
 
   const displayFlights = POPULAR_FLIGHTS.filter((f) => f.from === activeCity);
-
-  const openFlight = (fromCode: string, toCode: string) => {
-    const today = getDefaultDepartureDate();
-    router.push(
-      buildFlightSearchUrl({
-        origin: fromCode,
-        destination: toCode,
-        departureDate: today,
-        passengers: 1,
-        flightClass: "economy",
-      })
-    );
-  };
 
   return (
     <section className="container mx-auto px-4 mb-14 max-w-[1224px]">
@@ -88,10 +74,9 @@ export default function PopularFlights() {
           const meta = DESTINATION_META[flight.toCode];
 
           return (
-            <button
+            <Link
               key={`${flight.fromCode}-${flight.toCode}`}
-              type="button"
-              onClick={() => openFlight(flight.fromCode, flight.toCode)}
+              href={buildFlightRoutePath(flight.fromCode, flight.toCode)}
               style={{ minHeight: 256 }}
               className="group relative flex flex-col justify-between h-64 w-full rounded-2xl overflow-hidden text-right bg-slate-900 shadow-sm hover:shadow-xl transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue focus-visible:ring-offset-2"
             >
@@ -144,7 +129,7 @@ export default function PopularFlights() {
                   </span>
                 </div>
               </div>
-            </button>
+            </Link>
           );
         })}
       </div>

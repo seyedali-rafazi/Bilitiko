@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowLeftIcon, BusIcon, TrainIcon } from "@/components/icons/BilitikoIcons";
-import { buildTripSearchUrl, getDefaultDepartureDate } from "@/lib/search-utils";
+import { buildTransportRoutePath } from "@/lib/seo/transport-routes";
 
 interface TransportDestination {
   title: string;
@@ -74,34 +74,16 @@ interface TransportDestinationCardsProps {
 export default function TransportDestinationCards({
   mode,
 }: TransportDestinationCardsProps) {
-  const router = useRouter();
   const destinations = mode === "bus" ? BUS_DESTINATIONS : TRAIN_DESTINATIONS;
   const Icon = mode === "bus" ? BusIcon : TrainIcon;
-  const resultsPath = mode === "bus" ? "/bus/results" : "/train/results";
-
-  const openDestination = (origin: string, destination: string) => {
-    router.push(
-      buildTripSearchUrl(
-        resultsPath,
-        {
-          origin,
-          destination,
-          departureDate: getDefaultDepartureDate(),
-          passengers: 1,
-        },
-        "oneway"
-      )
-    );
-  };
 
   return (
     <section className="container mx-auto px-4 mb-14 max-w-[1224px]">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {destinations.map((dest) => (
-          <button
+          <Link
             key={`${dest.origin}-${dest.destination}`}
-            type="button"
-            onClick={() => openDestination(dest.origin, dest.destination)}
+            href={buildTransportRoutePath(mode, dest.origin, dest.destination)}
             style={{ minHeight: 232 }}
             className="group relative flex flex-col justify-between h-60 w-full rounded-2xl overflow-hidden text-right bg-slate-900 shadow-sm hover:shadow-xl transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue focus-visible:ring-offset-2"
           >
@@ -136,7 +118,7 @@ export default function TransportDestinationCards({
                 </span>
               </div>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
     </section>

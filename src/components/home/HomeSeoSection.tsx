@@ -3,16 +3,28 @@ import { PlaneIcon } from "@/components/icons/BilitikoIcons";
 import ExpandableSeoContent from "@/components/seo/ExpandableSeoContent";
 
 const POPULAR_SEO_ROUTES = [
-  { label: "بلیط هواپیما تهران مشهد", origin: "THR", destination: "MHD" },
-  { label: "بلیط هواپیما تهران کیش", origin: "THR", destination: "KIH" },
-  { label: "بلیط هواپیما تهران شیراز", origin: "THR", destination: "SYZ" },
-  { label: "بلیط هواپیما تهران اصفهان", origin: "THR", destination: "IFN" },
-  { label: "بلیط هواپیما مشهد تهران", origin: "MHD", destination: "THR" },
-  { label: "بلیط هواپیما کیش تهران", origin: "KIH", destination: "THR" },
-  { label: "بلیط هواپیما تهران استانبول", origin: "IKA", destination: "IST" },
-  { label: "بلیط هواپیما تهران دبی", origin: "IKA", destination: "DXB" },
-  { label: "بلیط هواپیما تهران نجف", origin: "IKA", destination: "NJF" },
-  { label: "بلیط هواپیما تهران تفلیس", origin: "IKA", destination: "TBS" },
+  { label: "بلیط هواپیما تهران مشهد", slug: "THR-MHD" },
+  { label: "بلیط هواپیما تهران کیش", slug: "THR-KIH" },
+  { label: "بلیط هواپیما تهران شیراز", slug: "THR-SYZ" },
+  { label: "بلیط هواپیما تهران اصفهان", slug: "THR-IFN" },
+  { label: "بلیط هواپیما تهران تبریز", slug: "THR-TBZ" },
+  { label: "بلیط هواپیما تهران اهواز", slug: "THR-AWZ" },
+  { label: "بلیط هواپیما تهران قشم", slug: "THR-GSM" },
+  { label: "بلیط هواپیما تهران بندرعباس", slug: "THR-BND" },
+  { label: "بلیط هواپیما مشهد تهران", slug: "MHD-THR" },
+  { label: "بلیط هواپیما کیش تهران", slug: "KIH-THR" },
+  { label: "بلیط هواپیما شیراز تهران", slug: "SYZ-THR" },
+  { label: "بلیط هواپیما اصفهان تهران", slug: "IFN-THR" },
+  { label: "بلیط هواپیما مشهد کیش", slug: "MHD-KIH" },
+  { label: "بلیط هواپیما شیراز کیش", slug: "SYZ-KIH" },
+  { label: "بلیط هواپیما تهران استانبول", slug: "IKA-IST" },
+  { label: "بلیط هواپیما تهران دبی", slug: "IKA-DXB" },
+  { label: "بلیط هواپیما تهران نجف", slug: "IKA-NJF" },
+  { label: "بلیط هواپیما تهران تفلیس", slug: "IKA-TBS" },
+  { label: "بلیط هواپیما تهران ایروان", slug: "IKA-EVN" },
+  { label: "بلیط هواپیما تهران دوحه", slug: "IKA-DOH" },
+  { label: "بلیط هواپیما تهران مسقط", slug: "IKA-MCT" },
+  { label: "بلیط هواپیما تهران آنتالیا", slug: "IKA-AYT" },
 ];
 
 export default function HomeSeoSection() {
@@ -27,17 +39,25 @@ export default function HomeSeoSection() {
           aria-label="مسیرهای پرجستجوی پرواز"
           className="pb-6 mb-6 border-b border-neutral-gray2"
         >
-          <div className="flex items-center gap-2 mb-3.5">
-            <PlaneIcon className="w-4 h-4 text-primary-blue rotate-180" />
-            <h2 className="text-sm lg:text-base font-bold text-neutral-gray9">
-              مسیرهای پرجستجوی بلیط هواپیما
-            </h2>
+          <div className="flex items-center justify-between gap-2 mb-3.5">
+            <div className="flex items-center gap-2">
+              <PlaneIcon className="w-4 h-4 text-primary-blue rotate-180" />
+              <h2 className="text-sm lg:text-base font-bold text-neutral-gray9">
+                مسیرهای پرجستجوی بلیط هواپیما
+              </h2>
+            </div>
+            <Link
+              href="/flights"
+              className="text-xs font-semibold text-primary-blue hover:underline"
+            >
+              همه مسیرها
+            </Link>
           </div>
           <div className="flex flex-wrap gap-2">
             {POPULAR_SEO_ROUTES.map((route) => (
               <Link
-                key={`${route.origin}-${route.destination}`}
-                href={`/flights?origin=${route.origin}&destination=${route.destination}&passengers=1&flightClass=economy`}
+                key={route.slug}
+                href={`/flights/${route.slug}`}
                 className="px-3.5 py-1.5 rounded-xl bg-neutral-gray1 border border-neutral-gray2 text-xs lg:text-sm text-neutral-gray7 hover:text-primary-blue hover:border-primary-blue/50 hover:bg-primary-tint1/50 transition-colors"
               >
                 {route.label}
@@ -75,28 +95,28 @@ export default function HomeSeoSection() {
                 برای سفرهای کاری، تفریحی و زیارتی، امکان جستجو و خرید بلیط{" "}
                 <strong>پرواز داخلی</strong> در پرترددترین مسیرها از جمله{" "}
                 <Link
-                  href="/flights?origin=THR&destination=MHD&passengers=1&flightClass=economy"
+                  href="/flights/THR-MHD"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   تهران به مشهد
                 </Link>
                 ،{" "}
                 <Link
-                  href="/flights?origin=THR&destination=KIH&passengers=1&flightClass=economy"
+                  href="/flights/THR-KIH"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   تهران به جزیره کیش
                 </Link>
                 ،{" "}
                 <Link
-                  href="/flights?origin=THR&destination=SYZ&passengers=1&flightClass=economy"
+                  href="/flights/THR-SYZ"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   تهران به شیراز
                 </Link>{" "}
                 و{" "}
                 <Link
-                  href="/flights?origin=THR&destination=IFN&passengers=1&flightClass=economy"
+                  href="/flights/THR-IFN"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   تهران به اصفهان
@@ -117,28 +137,28 @@ export default function HomeSeoSection() {
                 مبدأ فرودگاه بین‌المللی امام خمینی (IKA) به پرطرفدارترین مقاصد
                 بین‌المللی مانند{" "}
                 <Link
-                  href="/flights?origin=IKA&destination=IST&passengers=1&flightClass=economy"
+                  href="/flights/IKA-IST"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   استانبول
                 </Link>
                 ،{" "}
                 <Link
-                  href="/flights?origin=IKA&destination=DXB&passengers=1&flightClass=economy"
+                  href="/flights/IKA-DXB"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   دبی
                 </Link>
                 ،{" "}
                 <Link
-                  href="/flights?origin=IKA&destination=NJF&passengers=1&flightClass=economy"
+                  href="/flights/IKA-NJF"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   نجف
                 </Link>
                 ،{" "}
                 <Link
-                  href="/flights?origin=IKA&destination=TBS&passengers=1&flightClass=economy"
+                  href="/flights/IKA-TBS"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   تفلیس

@@ -3,16 +3,22 @@ import { BusIcon } from "@/components/icons/BilitikoIcons";
 import ExpandableSeoContent from "@/components/seo/ExpandableSeoContent";
 
 const POPULAR_BUS_SEO_ROUTES = [
-  { label: "بلیط اتوبوس تهران مشهد", origin: "تهران", destination: "مشهد" },
-  { label: "بلیط اتوبوس تهران اصفهان", origin: "تهران", destination: "اصفهان" },
-  { label: "بلیط اتوبوس تهران شیراز", origin: "تهران", destination: "شیراز" },
-  { label: "بلیط اتوبوس تهران رشت", origin: "تهران", destination: "رشت" },
-  { label: "بلیط اتوبوس تهران تبریز", origin: "تهران", destination: "تبریز" },
-  { label: "بلیط اتوبوس تهران اهواز", origin: "تهران", destination: "اهواز" },
-  { label: "بلیط اتوبوس تهران یزد", origin: "تهران", destination: "یزد" },
-  { label: "بلیط اتوبوس تهران قم", origin: "تهران", destination: "قم" },
-  { label: "بلیط اتوبوس اصفهان شیراز", origin: "اصفهان", destination: "شیراز" },
-  { label: "بلیط اتوبوس مشهد تهران", origin: "مشهد", destination: "تهران" },
+  { label: "بلیط اتوبوس تهران مشهد", slug: "tehran-mashhad" },
+  { label: "بلیط اتوبوس تهران اصفهان", slug: "tehran-isfahan" },
+  { label: "بلیط اتوبوس تهران شیراز", slug: "tehran-shiraz" },
+  { label: "بلیط اتوبوس تهران رشت", slug: "tehran-rasht" },
+  { label: "بلیط اتوبوس تهران تبریز", slug: "tehran-tabriz" },
+  { label: "بلیط اتوبوس تهران اهواز", slug: "tehran-ahvaz" },
+  { label: "بلیط اتوبوس تهران یزد", slug: "tehran-yazd" },
+  { label: "بلیط اتوبوس تهران قم", slug: "tehran-qom" },
+  { label: "بلیط اتوبوس تهران همدان", slug: "tehran-hamedan" },
+  { label: "بلیط اتوبوس تهران ساری", slug: "tehran-sari" },
+  { label: "بلیط اتوبوس تهران بندرعباس", slug: "tehran-bandar-abbas" },
+  { label: "بلیط اتوبوس اصفهان شیراز", slug: "isfahan-shiraz" },
+  { label: "بلیط اتوبوس مشهد تهران", slug: "mashhad-tehran" },
+  { label: "بلیط اتوبوس شیراز تهران", slug: "shiraz-tehran" },
+  { label: "بلیط اتوبوس اصفهان تهران", slug: "isfahan-tehran" },
+  { label: "بلیط اتوبوس رشت تهران", slug: "rasht-tehran" },
 ];
 
 export default function BusSeoSection() {
@@ -35,8 +41,8 @@ export default function BusSeoSection() {
           <div className="flex flex-wrap gap-2">
             {POPULAR_BUS_SEO_ROUTES.map((route) => (
               <Link
-                key={`${route.origin}-${route.destination}`}
-                href={`/bus/results?origin=${encodeURIComponent(route.origin)}&destination=${encodeURIComponent(route.destination)}&passengers=1&tripType=oneway`}
+                key={route.slug}
+                href={`/bus/${route.slug}`}
                 className="px-3.5 py-1.5 rounded-xl bg-neutral-gray1 border border-neutral-gray2 text-xs lg:text-sm text-neutral-gray7 hover:text-primary-blue hover:border-primary-blue/50 hover:bg-primary-tint1/50 transition-colors"
               >
                 {route.label}
@@ -78,14 +84,14 @@ export default function BusSeoSection() {
                 صندلی‌های تخت‌شو، سیستم تهویه مطبوع و پذیرایی، گزینه‌ای ایده‌آل برای
                 مسیرهای طولانی مانند{" "}
                 <Link
-                  href={`/bus/results?origin=${encodeURIComponent("تهران")}&destination=${encodeURIComponent("مشهد")}&passengers=1&tripType=oneway`}
+                  href="/bus/tehran-mashhad"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   اتوبوس تهران به مشهد
                 </Link>{" "}
                 و{" "}
                 <Link
-                  href={`/bus/results?origin=${encodeURIComponent("تهران")}&destination=${encodeURIComponent("شیراز")}&passengers=1&tripType=oneway`}
+                  href="/bus/tehran-shiraz"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   اتوبوس تهران به شیراز
@@ -102,21 +108,21 @@ export default function BusSeoSection() {
                 مسافران تهران می‌توانند از پایانه‌های آزادی (غرب)، بیهقی (آرژانتین)،
                 جنوب و شرق به مقاصد پرطرفدار مانند{" "}
                 <Link
-                  href={`/bus/results?origin=${encodeURIComponent("تهران")}&destination=${encodeURIComponent("اصفهان")}&passengers=1&tripType=oneway`}
+                  href="/bus/tehran-isfahan"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   اصفهان
                 </Link>
                 ،{" "}
                 <Link
-                  href={`/bus/results?origin=${encodeURIComponent("تهران")}&destination=${encodeURIComponent("رشت")}&passengers=1&tripType=oneway`}
+                  href="/bus/tehran-rasht"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   رشت
                 </Link>
                 ،{" "}
                 <Link
-                  href={`/bus/results?origin=${encodeURIComponent("تهران")}&destination=${encodeURIComponent("تبریز")}&passengers=1&tripType=oneway`}
+                  href="/bus/tehran-tabriz"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   تبریز

@@ -3,16 +3,22 @@ import { TrainIcon } from "@/components/icons/BilitikoIcons";
 import ExpandableSeoContent from "@/components/seo/ExpandableSeoContent";
 
 const POPULAR_TRAIN_SEO_ROUTES = [
-  { label: "بلیط قطار تهران مشهد", origin: "تهران", destination: "مشهد" },
-  { label: "بلیط قطار مشهد تهران", origin: "مشهد", destination: "تهران" },
-  { label: "بلیط قطار تهران شیراز", origin: "تهران", destination: "شیراز" },
-  { label: "بلیط قطار تهران اصفهان", origin: "تهران", destination: "اصفهان" },
-  { label: "بلیط قطار تهران تبریز", origin: "تهران", destination: "تبریز" },
-  { label: "بلیط قطار تهران یزد", origin: "تهران", destination: "یزد" },
-  { label: "بلیط قطار تهران بندرعباس", origin: "تهران", destination: "بندرعباس" },
-  { label: "بلیط قطار تهران اهواز", origin: "تهران", destination: "اهواز" },
-  { label: "بلیط قطار تهران کرمان", origin: "تهران", destination: "کرمان" },
-  { label: "بلیط قطار تهران قم", origin: "تهران", destination: "قم" },
+  { label: "بلیط قطار تهران مشهد", slug: "tehran-mashhad" },
+  { label: "بلیط قطار مشهد تهران", slug: "mashhad-tehran" },
+  { label: "بلیط قطار تهران شیراز", slug: "tehran-shiraz" },
+  { label: "بلیط قطار تهران اصفهان", slug: "tehran-isfahan" },
+  { label: "بلیط قطار تهران تبریز", slug: "tehran-tabriz" },
+  { label: "بلیط قطار تهران یزد", slug: "tehran-yazd" },
+  { label: "بلیط قطار تهران بندرعباس", slug: "tehran-bandar-abbas" },
+  { label: "بلیط قطار تهران اهواز", slug: "tehran-ahvaz" },
+  { label: "بلیط قطار تهران کرمان", slug: "tehran-kerman" },
+  { label: "بلیط قطار تهران قم", slug: "tehran-qom" },
+  { label: "بلیط قطار شیراز تهران", slug: "shiraz-tehran" },
+  { label: "بلیط قطار اصفهان تهران", slug: "isfahan-tehran" },
+  { label: "بلیط قطار تبریز تهران", slug: "tabriz-tehran" },
+  { label: "بلیط قطار مشهد اصفهان", slug: "mashhad-isfahan" },
+  { label: "بلیط قطار مشهد شیراز", slug: "mashhad-shiraz" },
+  { label: "بلیط قطار مشهد تبریز", slug: "mashhad-tabriz" },
 ];
 
 export default function TrainSeoSection() {
@@ -35,8 +41,8 @@ export default function TrainSeoSection() {
           <div className="flex flex-wrap gap-2">
             {POPULAR_TRAIN_SEO_ROUTES.map((route) => (
               <Link
-                key={`${route.origin}-${route.destination}`}
-                href={`/train/results?origin=${encodeURIComponent(route.origin)}&destination=${encodeURIComponent(route.destination)}&passengers=1&tripType=oneway`}
+                key={route.slug}
+                href={`/train/${route.slug}`}
                 className="px-3.5 py-1.5 rounded-xl bg-neutral-gray1 border border-neutral-gray2 text-xs lg:text-sm text-neutral-gray7 hover:text-primary-blue hover:border-primary-blue/50 hover:bg-primary-tint1/50 transition-colors"
               >
                 {route.label}
@@ -85,28 +91,28 @@ export default function TrainSeoSection() {
               <p>
                 مسیر{" "}
                 <Link
-                  href={`/train/results?origin=${encodeURIComponent("تهران")}&destination=${encodeURIComponent("مشهد")}&passengers=1&tripType=oneway`}
+                  href="/train/tehran-mashhad"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   قطار تهران به مشهد
                 </Link>{" "}
                 پرتقاضاترین خط ریلی ایران است و پس از آن مسیرهای{" "}
                 <Link
-                  href={`/train/results?origin=${encodeURIComponent("تهران")}&destination=${encodeURIComponent("شیراز")}&passengers=1&tripType=oneway`}
+                  href="/train/tehran-shiraz"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   تهران شیراز
                 </Link>
                 ،{" "}
                 <Link
-                  href={`/train/results?origin=${encodeURIComponent("تهران")}&destination=${encodeURIComponent("تبریز")}&passengers=1&tripType=oneway`}
+                  href="/train/tehran-tabriz"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   تهران تبریز
                 </Link>
                 ،{" "}
                 <Link
-                  href={`/train/results?origin=${encodeURIComponent("تهران")}&destination=${encodeURIComponent("یزد")}&passengers=1&tripType=oneway`}
+                  href="/train/tehran-yazd"
                   className="text-primary-blue font-medium hover:underline"
                 >
                   تهران یزد

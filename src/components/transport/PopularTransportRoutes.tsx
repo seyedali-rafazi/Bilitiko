@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowLeftIcon, BusIcon, TrainIcon } from "@/components/icons/BilitikoIcons";
-import { buildTripSearchUrl, getDefaultDepartureDate } from "@/lib/search-utils";
+import { buildTransportRoutePath } from "@/lib/seo/transport-routes";
 
 const ORIGIN_TABS = ["تهران", "مشهد", "اصفهان", "شیراز"] as const;
 
@@ -47,11 +47,9 @@ interface PopularTransportRoutesProps {
 export default function PopularTransportRoutes({
   mode,
 }: PopularTransportRoutesProps) {
-  const router = useRouter();
   const [activeCity, setActiveCity] = useState<(typeof ORIGIN_TABS)[number]>("تهران");
 
   const Icon = mode === "bus" ? BusIcon : TrainIcon;
-  const resultsPath = mode === "bus" ? "/bus/results" : "/train/results";
   const label = mode === "bus" ? "اتوبوس" : "قطار";
   const routesMap = mode === "bus" ? BUS_ROUTES_BY_ORIGIN : TRAIN_ROUTES_BY_ORIGIN;
 
@@ -68,21 +66,6 @@ export default function PopularTransportRoutes({
       badge: meta.badge,
     };
   });
-
-  const openRoute = (from: string, to: string) => {
-    router.push(
-      buildTripSearchUrl(
-        resultsPath,
-        {
-          origin: from,
-          destination: to,
-          departureDate: getDefaultDepartureDate(),
-          passengers: 1,
-        },
-        "oneway"
-      )
-    );
-  };
 
   return (
     <section className="container mx-auto px-4 mb-14 max-w-[1224px]">
@@ -119,10 +102,9 @@ export default function PopularTransportRoutes({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {displayRoutes.map((route) => (
-          <button
+          <Link
             key={`${route.from}-${route.to}`}
-            type="button"
-            onClick={() => openRoute(route.from, route.to)}
+            href={buildTransportRoutePath(mode, route.from, route.to)}
             style={{ minHeight: 256 }}
             className="group relative flex flex-col justify-between h-64 w-full rounded-2xl overflow-hidden text-right bg-slate-900 shadow-sm hover:shadow-xl transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue focus-visible:ring-offset-2"
           >
@@ -163,7 +145,7 @@ export default function PopularTransportRoutes({
                 </span>
               </div>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
     </section>

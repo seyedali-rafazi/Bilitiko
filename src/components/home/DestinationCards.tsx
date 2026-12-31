@@ -1,9 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/icons/BilitikoIcons";
 import { DESTINATIONS as FALLBACK_DESTINATIONS } from "@/lib/constants";
-import { buildFlightSearchUrl, getDefaultDepartureDate } from "@/lib/search-utils";
+import { buildFlightRoutePath } from "@/lib/seo/flight-routes";
 import { usePopularDestinations } from "@/hooks/queries";
 
 interface DestinationItem {
@@ -18,7 +18,6 @@ const DESTINATION_IMAGE_OVERRIDES: Record<string, string> = {
 };
 
 export default function DestinationCards() {
-  const router = useRouter();
   const { data: apiDestinations } = usePopularDestinations();
 
   const destinations: DestinationItem[] =
@@ -34,29 +33,15 @@ export default function DestinationCards() {
           image: DESTINATION_IMAGE_OVERRIDES[d.destinationCode] || d.image,
         }));
 
-  const openDestination = (destinationCode: string) => {
-    const today = getDefaultDepartureDate();
-    router.push(
-      buildFlightSearchUrl({
-        origin: "THR",
-        destination: destinationCode,
-        departureDate: today,
-        passengers: 1,
-        flightClass: "economy",
-      })
-    );
-  };
-
   if (destinations.length < 3) return null;
 
   return (
     <section className="container mx-auto px-4 mb-14 max-w-[1224px]">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {destinations.slice(0, 3).map((dest) => (
-          <button
+          <Link
             key={dest.destinationCode}
-            type="button"
-            onClick={() => openDestination(dest.destinationCode)}
+            href={buildFlightRoutePath("THR", dest.destinationCode)}
             style={{ minHeight: 232 }}
             className="group relative flex flex-col justify-between h-60 w-full rounded-2xl overflow-hidden text-right bg-slate-900 shadow-sm hover:shadow-xl transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-blue focus-visible:ring-offset-2"
           >
@@ -99,7 +84,7 @@ export default function DestinationCards() {
                 </span>
               </div>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
     </section>
